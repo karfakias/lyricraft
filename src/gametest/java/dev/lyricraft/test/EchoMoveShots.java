@@ -32,7 +32,7 @@ public final class EchoMoveShots implements FabricClientGameTest {
 			server.runCommand("weather clear 100000");
 			server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(pl -> pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE)));
 			int[] at = ctx.computeOnClient(mc -> new int[]{mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()});
-			int x = at[0], y = at[1] + 6, z = at[2];
+			int x = at[0], y = at[1] + 40, z = at[2];
 			// a long flat runway in the air, so nothing gets in the way
 			server.runCommand(String.format("fill %d %d %d %d %d %d smooth_stone", x - 3, y - 1, z, x + 3, y - 1, z - 120));
 			server.runCommand(String.format("fill %d %d %d %d %d %d air", x - 3, y, z, x + 3, y + 6, z - 120));
@@ -66,7 +66,7 @@ public final class EchoMoveShots implements FabricClientGameTest {
 					pl.setPos(pl.getX(), pl.getY(), pl.getZ() - 0.4);
 				});
 				ctx.waitTicks(1);
-				if (t == 40 || t == 90 || t == 140) ctx.takeScreenshot("echo-moving-" + (++shot));
+				if (t >= 40 && t % 10 == 0) ctx.takeScreenshot("echo-moving-" + (++shot));
 			}
 			// stop: the line stays where it is now
 			ctx.waitTicks(30);
