@@ -29,9 +29,24 @@ public final class EchoesStyle implements LyricStyle {
 
 	private static final float DISTANCE = 3.4f;
 	private static final float TEXT_BLOCKS = 0.16f;
-	private static final int MAX_PANELS = 7;
-	private static final float LIFETIME_S = 60f;
-	private static final float FADE_OUT_S = 2.2f;
+	private static final int MAX_PANELS = 5;
+	private static final float LIFETIME_S = 20f;
+	/** An old line goes this long after a newer one took over. */
+	private static final float RETIRED_S = 8f;
+	private static final float FADE_OUT_S = 1.4f;
+	/** Faster than this (blocks a second: sprinting is ~5.6) and the current line travels with you. */
+	private static final float FAST = 5f;
+	/** How far ahead a travelling line sits, and how far to the side (it swaps sides each line). */
+	private static final float FOLLOW_DIST = 4.2f, FOLLOW_SIDE = 0.9f;
+	/**
+	 * Where new lines like to go, in blocks from straight ahead (sideways, up): around the middle
+	 * of the screen rather than on it, a different spot each line, so they don't all stack on the
+	 * crosshair. Only if none of these fits does a line go in the middle.
+	 */
+	private static final float[][] SPOTS = {
+			{-1.3f, 0.5f}, {1.2f, -0.35f}, {-1.0f, -0.7f}, {1.4f, 0.6f},
+			{-0.45f, 0.95f}, {0.55f, -0.85f}, {-1.55f, 0.05f}, {1.55f, 0.15f},
+	};
 	private static final double MAX_DIST = 40;
 	private static final float PAD = 10f; // text padding inside the panel, in font pixels
 	/** How far an old panel floats up (blocks), and how long that takes. */
@@ -40,7 +55,11 @@ public final class EchoesStyle implements LyricStyle {
 
 	private static final class Panel {
 		final int index;
-		final Vec3 pos;
+		Vec3 pos;
+		/** Travelling with you (you're moving fast): stays ahead of you instead of staying put. */
+		boolean follow;
+		/** Which side of your path it travels on (-1 left, 1 right). */
+		float side = 1f;
 		final long born;
 		final float wBlocks, hBlocks;
 		final float seed;
@@ -115,6 +134,11 @@ public final class EchoesStyle implements LyricStyle {
 	private Object forLevel;
 	private int lastSlot = Integer.MIN_VALUE;
 	private float sparkDebt;
+	/** How fast the camera is moving (blocks a second, smoothed), whatever you're on. */
+	private Vec3 velocity = Vec3.ZERO, lastCam, lastDir;
+	/** Moving fast right now (with a little patience, so one slow frame doesn't count as stopping). */
+	private boolean fast;
+	private float slowFor;
 	private final List<float[]> drawnRects = new ArrayList<>();
 
 	@Override
@@ -135,15 +159,38 @@ public final class EchoesStyle implements LyricStyle {
 			lastSlot = Integer.MIN_VALUE;
 		}
 
+		Vec3 cam = p.cameraPos();
+		trackSpeed(cam, f.dt());
+		Vec3 ahead = moveDir(f.dt());
+
 		if (slot != lastSlot && f.line(slot) != null) {
 			lastSlot = slot;
-			spawn(f, p, slot, now);
+			spawn(f, p, slot, now, ahead);
 		}
 
-		// expire old panels
-		Vec3 cam = p.cameraPos();
+		// sprinting, boating, flying: the current line keeps ahead of you so you can read it
 		for (Panel pn : panels) {
-			if (pn.alive() && (pn.age(now) > LIFETIME_S || pn.pos.distanceTo(cam) > MAX_DIST)) pn.diedAt = now;
+			if (!pn.follow) continue;
+			if (ahead == null) {
+				pn.follow = false; // you stopped: it stays where it is
+				continue;
+			}
+			// a newer line came while you're moving: this one fades out where it is, ahead of you
+			// (left behind, you'd fly straight through it)
+			if (pn.retiredAt >= 0 && pn.alive()) pn.diedAt = now;
+			// smooth where it sits relative to you, not in the world, so it keeps up at any speed
+			Vec3 want = followSpot(cam, ahead, pn.side).subtract(cam);
+			Vec3 rel = pn.pos.subtract(cam);
+			pn.pos = cam.add(rel.lerp(want, 1f - (float) Math.exp(-Math.min(f.dt(), 0.1f) * 6f)));
+		}
+
+		// expire old panels: after a while, a bit after a newer line takes over, too far away,
+		// or (when you're moving fast) once you've gone past them
+		for (Panel pn : panels) {
+			if (!pn.alive()) continue;
+			boolean passed = ahead != null && pn.retiredAt >= 0 && pn.pos.subtract(cam).dot(ahead) < 0.5;
+			if (pn.age(now) > LIFETIME_S || pn.pos.distanceTo(cam) > MAX_DIST || passed
+					|| pn.retiredAt >= 0 && (now - pn.retiredAt) / 1e9f > RETIRED_S) pn.diedAt = now;
 		}
 		long alive = panels.stream().filter(Panel::alive).count();
 		for (Panel pn : panels) {
@@ -175,7 +222,48 @@ public final class EchoesStyle implements LyricStyle {
 
 	// ------------------------------------------------------------------ placement
 
-	private void spawn(Frame f, Projector p, int slot, long now) {
+	/** Where a travelling line sits: ahead of you, a bit up and off to one side of your path. */
+	private static Vec3 followSpot(Vec3 cam, Vec3 ahead, float side) {
+		Vec3 sideways = ahead.cross(new Vec3(0, 1, 0));
+		sideways = sideways.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : sideways.normalize();
+		return cam.add(ahead.scale(FOLLOW_DIST)).add(sideways.scale(FOLLOW_SIDE * side)).add(0, 0.3, 0);
+	}
+
+	/** Keeps a smoothed speed of the camera (ignoring teleports). */
+	private void trackSpeed(Vec3 cam, float dt) {
+		if (lastCam != null && dt > 0.0001f) {
+			Vec3 v = cam.subtract(lastCam).scale(1f / dt);
+			if (v.length() > 120) v = Vec3.ZERO; // a teleport or respawn, not movement
+			velocity = velocity.lerp(v, 1f - (float) Math.exp(-dt * 5f));
+		}
+		lastCam = cam;
+	}
+
+	/**
+	 * The way you're going when you're moving fast, or null. Flat when you're on the ground or
+	 * in a boat (so the line stays at eye height), the real direction when you're gliding.
+	 */
+	private Vec3 moveDir(float dt) {
+		var player = Minecraft.getInstance().player;
+		boolean gliding = player != null && (player.isFallFlying() || player.getAbilities().flying);
+		Vec3 v = gliding ? velocity : new Vec3(velocity.x, 0, velocity.z);
+		double speed = v.length();
+		if (speed > FAST) {
+			fast = true;
+			slowFor = 0f;
+		} else if (speed < FAST * 0.7f) {
+			slowFor += Math.min(dt, 0.1f);
+			if (slowFor > 0.5f) fast = false;
+		}
+		if (!fast) {
+			lastDir = null;
+			return null;
+		}
+		if (speed > 1.0) lastDir = v.normalize();
+		return lastDir;
+	}
+
+	private void spawn(Frame f, Projector p, int slot, long now, Vec3 ahead) {
 		Lyrics.Line line = f.line(slot);
 		int textW = Math.max(f.font().width(line.text()), 40);
 		float k = TEXT_BLOCKS * f.cfg().scale / f.font().lineHeight;
@@ -208,6 +296,23 @@ public final class EchoesStyle implements LyricStyle {
 		}
 
 		Vec3 chosen = null;
+		float side = (slot & 1) == 0 ? 1f : -1f;
+		if (ahead != null) {
+			// moving fast: ahead of where you're going, off to one side, and it travels with you
+			chosen = followSpot(p.cameraPos(), ahead, side);
+			offsets = new float[0][];
+		} else {
+			// first try a spot around the middle (a different one each line, with a little wobble)
+			Random r = new Random(slot * 7919L + (forLyrics == null ? 0 : forLyrics.hashCode()));
+			int start = Math.floorMod(slot * 3, SPOTS.length);
+			for (int n = 0; n < SPOTS.length && chosen == null; n++) {
+				float[] s0 = SPOTS[(start + n) % SPOTS.length];
+				float sx = s0[0] + (r.nextFloat() - 0.5f) * 0.3f, sy = s0[1] + (r.nextFloat() - 0.5f) * 0.2f;
+				Vec3 pos = base.add(right.x * sx + up.x * sy, right.y * sx + up.y * sy, right.z * sx + up.z * sy);
+				if (fits(f, p, pos, wBlocks, hBlocks, taken)) chosen = pos;
+			}
+			if (chosen != null) offsets = new float[0][];
+		}
 		for (float[] o : offsets) {
 			Vec3 pos = base.add(right.x * o[0] * stepX + up.x * o[1] * stepY,
 					right.y * o[0] * stepX + up.y * o[1] * stepY,
@@ -227,7 +332,7 @@ public final class EchoesStyle implements LyricStyle {
 				break;
 			}
 		}
-		if (chosen == null) {
+		if (chosen == null && ahead == null) {
 			// everything around you is full: retire the echoes that are in the way and use the middle
 			chosen = base;
 			Rect r = rectOf(p, base, wBlocks, hBlocks);
@@ -238,7 +343,10 @@ public final class EchoesStyle implements LyricStyle {
 			}
 		}
 		for (Panel pn : panels) if (pn.retiredAt < 0) pn.retiredAt = now;
-		panels.add(new Panel(slot, chosen, now, wBlocks, hBlocks));
+		Panel made = new Panel(slot, chosen, now, wBlocks, hBlocks);
+		made.follow = ahead != null;
+		made.side = side;
+		panels.add(made);
 		// let nearby Lyricraft friends see this panel in the same spot (if you share your Echoes)
 		var mc = Minecraft.getInstance();
 		var mod = dev.lyricraft.LyricraftClient.get();
@@ -246,6 +354,15 @@ public final class EchoesStyle implements LyricStyle {
 			mod.online.sendEcho(chosen.x, chosen.y, chosen.z, mc.level.dimension().identifier().toString(),
 					line.text(), line.durationMs(), f.posMs() - line.startMs(), wBlocks, hBlocks);
 		}
+	}
+
+	/** The whole panel is on screen, clear of the HUD and of the other panels. */
+	private static boolean fits(Frame f, Projector p, Vec3 pos, float wBlocks, float hBlocks, List<Rect> taken) {
+		Rect r = rectOf(p, pos, wBlocks, hBlocks);
+		if (r == null || r.x0 < 6 || r.y0 < 6 || r.x1 > f.width() - 6 || r.y1 > f.height() - 6) return false;
+		if (HudSpace.overlaps(r.x0, r.y0, r.x1, r.y1)) return false;
+		for (Rect t : taken) if (r.hits(t, 4)) return false;
+		return true;
 	}
 
 	private static Rect rectOf(Projector p, Vec3 pos, float wBlocks, float hBlocks) {
