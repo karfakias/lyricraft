@@ -29,9 +29,11 @@ public final class EchoesStyle implements LyricStyle {
 
 	private static final float DISTANCE = 3.4f;
 	private static final float TEXT_BLOCKS = 0.16f;
-	private static final int MAX_PANELS = 7;
-	private static final float LIFETIME_S = 60f;
-	private static final float FADE_OUT_S = 2.2f;
+	private static final int MAX_PANELS = 5;
+	private static final float LIFETIME_S = 20f;
+	/** An old line goes this long after a newer one took over. */
+	private static final float RETIRED_S = 8f;
+	private static final float FADE_OUT_S = 1.4f;
 	private static final double MAX_DIST = 40;
 	private static final float PAD = 10f; // text padding inside the panel, in font pixels
 	/** How far an old panel floats up (blocks), and how long that takes. */
@@ -143,7 +145,8 @@ public final class EchoesStyle implements LyricStyle {
 		// expire old panels
 		Vec3 cam = p.cameraPos();
 		for (Panel pn : panels) {
-			if (pn.alive() && (pn.age(now) > LIFETIME_S || pn.pos.distanceTo(cam) > MAX_DIST)) pn.diedAt = now;
+			if (pn.alive() && (pn.age(now) > LIFETIME_S || pn.pos.distanceTo(cam) > MAX_DIST
+					|| pn.retiredAt >= 0 && (now - pn.retiredAt) / 1e9f > RETIRED_S)) pn.diedAt = now;
 		}
 		long alive = panels.stream().filter(Panel::alive).count();
 		for (Panel pn : panels) {
