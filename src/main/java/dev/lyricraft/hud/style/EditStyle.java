@@ -223,7 +223,8 @@ public final class EditStyle implements LyricStyle {
 				lines.add(l);
 				float boost = songStyle != null ? 1f : 0.7f;
 				// every line cuts to a new angle (the chorus then cuts again on each word)
-				CinematicShots.cut(l.drop, ch);
+				if (MovingShots.moving()) MovingShots.cut(l.drop);
+				else CinematicShots.cut(l.drop, ch);
 				// the song's own chorus: its sky takes over and its weather falls for the whole line
 				if (ch && profile != null) {
 					float dur = f.line(slot).durationMs() / 1000f;
@@ -258,7 +259,7 @@ public final class EditStyle implements LyricStyle {
 				float start = l.at != null ? l.at[i] : i < ws.size() ? ws.get(i).start() : 1f;
 				if (l.landedAt[i] != -1f || progress < start) continue;
 				// on the chorus, if you've looked somewhere else, the word lands where you're looking now
-				if (l.chorus && i > 0 && lookedAway(mc, l)) {
+				if (l.chorus && i > 0 && !MovingShots.moving() && lookedAway(mc, l)) {
 					Line w = place(f, -2, l.words[i], true, false);
 					if (w != null) {
 						w.parent = l;
@@ -272,7 +273,7 @@ public final class EditStyle implements LyricStyle {
 				}
 				l.landedAt[i] = clock;
 				land(mc, l, i);
-				if (l.chorus && i > 0) CinematicShots.quickCut(); // cut on the beat, word by word
+				if (l.chorus && i > 0 && !MovingShots.moving()) CinematicShots.quickCut(); // cut on the beat, word by word
 			}
 		}
 		lines.addAll(flown);
@@ -300,6 +301,8 @@ public final class EditStyle implements LyricStyle {
 		EditCamera.drift(cur == null ? 0f : cur.progress(f.posMs()) * (songStyle == EditSongs.Style.SAD ? 0.05f : 0.035f));
 
 		EditCamera.tick(dt, f.cfg().editCamera && vis > 0.3f);
+		WorldScan.tick(mc);
+		MovingShots.tick(mc, dt, f.cfg().cinematic(), vis > 0.3f);
 		CinematicShots.tick(mc, dt, f.cfg().cinematic(), vis > 0.3f);
 		sceneOn = f.cfg().editScenes;
 		SceneFx.tick(dt, sceneOn && vis > 0.3f);
@@ -328,13 +331,32 @@ public final class EditStyle implements LyricStyle {
 		// from your own eyes, not the camera (which may be off on a cinematic angle)
 		Vec3 cam = mc.player.getEyePosition();
 		Vec3 look = mc.player.getViewVector(1f);
+		double yawDeg = mc.player.getYRot(), reach = REACH, airDist = AIR_DIST;
+		if (MovingShots.moving() && index >= -1) {
+			// on the move: ahead of where you're going, further the faster you go, so you fly into the words.
+			// Near something built, aim at it so the lyrics land on its walls.
+			Vec3 h = MovingShots.heading();
+			double speed = MovingShots.speed();
+			look = h;
+			reach = Math.min(64, REACH + speed * 1.2);
+			airDist = Math.clamp(AIR_DIST + speed * 0.9, AIR_DIST, 38);
+			WorldScan.Build b = WorldScan.build();
+			if (b != null) {
+				Vec3 toB = b.center().subtract(cam);
+				if (toB.length() < b.radius() + 45 && toB.normalize().dot(h) > -0.2) {
+					look = toB.normalize();
+					reach = Math.min(96, toB.length() + b.radius());
+				}
+			}
+			yawDeg = Math.toDegrees(Math.atan2(-look.x, look.z));
+		}
 		Vector3f fw = new Vector3f((float) look.x, (float) look.y, (float) look.z).normalize();
-		double yr = Math.toRadians(mc.player.getYRot());
+		double yr = Math.toRadians(yawDeg);
 		Vector3f camRight = new Vector3f((float) -Math.cos(yr), 0f, (float) -Math.sin(yr));
 		Vector3f camUp = new Vector3f(camRight).cross(fw).normalize();
 		if (camUp.y < 0) camUp.negate();
 
-		Vec3 to = cam.add(fw.x * REACH, fw.y * REACH, fw.z * REACH);
+		Vec3 to = cam.add(fw.x * reach, fw.y * reach, fw.z * reach);
 		BlockHitResult hit = mc.level.clip(new ClipContext(cam, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
 		Vec3 anchor;
 		Vector3f normal, right, up;
@@ -357,7 +379,7 @@ public final class EditStyle implements LyricStyle {
 			// depth axis from right x up, so the text always faces you and isn't mirrored
 			normal = new Vector3f(right).cross(up).normalize();
 		} else {
-			dist = AIR_DIST;
+			dist = airDist;
 			anchor = cam.add(fw.x * dist, fw.y * dist, fw.z * dist);
 			normal = new Vector3f(fw).negate();
 			right = new Vector3f(camRight);
@@ -809,10 +831,16 @@ public final class EditStyle implements LyricStyle {
 			pose.pushPose();
 			pose.translate(l.anchor.x - cam.x, l.anchor.y - cam.y, l.anchor.z - cam.z);
 			if (l.drop && clock - l.born < 1.4f) beam(out, pose, l, glowCol, (1f - (clock - l.born) / 1.4f) * vis);
+			// seen from behind (a camera angle, or you flew past it): turn it round so it never reads mirrored
+			Vector3f rt = l.right, nm = l.normal;
+			if ((cam.x - l.anchor.x) * nm.x + (cam.y - l.anchor.y) * nm.y + (cam.z - l.anchor.z) * nm.z < 0) {
+				rt = new Vector3f(rt).negate();
+				nm = new Vector3f(nm).negate();
+			}
 			Matrix4f basis = new Matrix4f(
-					l.right.x, l.right.y, l.right.z, 0,
+					rt.x, rt.y, rt.z, 0,
 					l.up.x, l.up.y, l.up.z, 0,
-					l.normal.x, l.normal.y, l.normal.z, 0,
+					nm.x, nm.y, nm.z, 0,
 					0, 0, 0, 1);
 			pose.last().pose().mul(basis);
 

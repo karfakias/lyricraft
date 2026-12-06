@@ -156,7 +156,7 @@ public final class CinematicShots {
 	}
 
 	/** How far the camera can go along {@code dir} before a block, keeping a small gap (like the game's own third person). */
-	private static double room(Level level, Entity e, Vec3 eye, Vec3 dir, double max) {
+	static double room(Level level, Entity e, Vec3 eye, Vec3 dir, double max) {
 		double best = max;
 		for (int i = 0; i < 8; i++) {
 			Vec3 a = eye.add(((i & 1) * 2 - 1) * 0.1, ((i >> 1 & 1) * 2 - 1) * 0.1, ((i >> 2 & 1) * 2 - 1) * 0.1);
@@ -174,7 +174,7 @@ public final class CinematicShots {
 	/** True while the view is actually on an angle (the hand isn't drawn then). */
 	public static boolean onAngle() {
 		Minecraft mc = Minecraft.getInstance();
-		return active() && mc.player != null && mc.options.getCameraType().isFirstPerson();
+		return (active() || MovingShots.active()) && mc.player != null && mc.options.getCameraType().isFirstPerson();
 	}
 
 	static boolean active() {
@@ -184,13 +184,15 @@ public final class CinematicShots {
 	/** Tilt of the current shot (the dutch angle), in degrees. */
 	public static float roll() {
 		Shot s = shot;
-		if (s == null || !onAngle() || s.roll() == 0f) return 0f;
+		if (s == null || MovingShots.active() || !onAngle() || s.roll() == 0f) return 0f;
 		float t = (System.nanoTime() - startNanos) / 1e9f;
 		return s.roll() * Draw.easeOutCubic(Math.clamp(t / 0.35f, 0f, 1f));
 	}
 
 	/** The camera for this frame: {x, y, z, yaw, pitch}, or null for the normal view. */
 	public static double[] camera(Entity entity, Vec3 eye) {
+		double[] moving = MovingShots.camera(entity, eye);
+		if (moving != null) return moving;
 		Minecraft mc = Minecraft.getInstance();
 		Shot s = shot;
 		if (s == null || entity != mc.player || !active() || mc.level == null) return null;

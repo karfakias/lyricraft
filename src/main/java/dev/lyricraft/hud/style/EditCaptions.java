@@ -100,18 +100,20 @@ final class EditCaptions {
 		float in = Math.clamp(age / 0.05f, 0f, 1f);
 		int rgb = Draw.mix(0xC4E4FF, color, 0.22f);
 		float s = Math.max(2f, h / 92f) * pop;
+		// on the move the words in the world are usually right ahead in the middle: go low, like a subtitle
+		float cy = MovingShots.active() ? h * 0.74f : h / 2f;
 		if (WordArt.needsRealFont(text) && WordArt.available()) {
 			// Arabic, Hindi, Thai...: the pixel font can't draw them, so the real-font version
 			WordArt.Glyph gl = WordArt.get(WordArt.Face.HEAVY, text);
 			if (gl != null) {
 				float gh = 13f * s * 0.9f, gw = gh * gl.aspect();
-				Sprites.glow(g, w / 2f - gw / 2f - 10, h / 2f - gh / 2f - 6, gw + 20, gh + 12, Draw.argb(rgb, 0.35f * a * in));
-				Sprites.draw(g, gl.tex(), w / 2f - gw / 2f, h / 2f - gh / 2f, gw, gh, Draw.argb(rgb, a * in));
+				Sprites.glow(g, w / 2f - gw / 2f - 10, cy - gh / 2f - 6, gw + 20, gh + 12, Draw.argb(rgb, 0.35f * a * in));
+				Sprites.draw(g, gl.tex(), w / 2f - gw / 2f, cy - gh / 2f, gw, gh, Draw.argb(rgb, a * in));
 				return;
 			}
 		}
 		float tw = font.width(Draw.visual(text)) * s;
-		Draw.glowText(g, font, text, w / 2f - tw / 2f, h / 2f - 4.5f * s, s, rgb, a * in, 1f);
+		Draw.glowText(g, font, text, w / 2f - tw / 2f, cy - 4.5f * s, s, rgb, a * in, 1f);
 	}
 
 	// ------------------------------------------------------------------ hitsync
