@@ -14,9 +14,9 @@ const token = fs.readFileSync(path.join(root, 'modrinth-token.txt'), 'utf8')
 	.split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith('#'));
 if (!token) throw new Error('put your Modrinth token in modrinth-token.txt first');
 const API = 'https://api.modrinth.com';
-const UA = 'lyricraft-release-script';
+const UA = 'karfakias/lyricraft (release script)'; // Modrinth asks for a unique User-Agent
 const H = {Authorization: token, 'User-Agent': UA};
-const SLUG = 'lyricraft-for-spotify';
+const SLUG = 'lyricrafts';
 
 async function j(res) {
 	const t = await res.text();
@@ -70,11 +70,6 @@ if (cmd === 'release') {
 		console.log('client only:', env.status);
 	}
 
-	const r = await fetch(`${API}/v2/project/${project.id}`, {
-		method: 'PATCH', headers: {...H, 'Content-Type': 'application/json'}, body: JSON.stringify({body: fs.readFileSync(bodyFile, 'utf8')}),
-	});
-	console.log('description:', r.status, r.status >= 300 ? await r.text() : '');
-
 	const have = new Set(project.gallery.map(g => g.title));
 	for (const f of fs.readdirSync(galleryDir).filter(f => f.endsWith('.png')).sort()) {
 		// file name: NN_featured?_Title.png
@@ -90,4 +85,18 @@ if (cmd === 'release') {
 		});
 		console.log('gallery', title, g.status, g.status >= 300 ? await g.text() : '');
 	}
+
+	// the page text can show gallery images: {{img:Title}} becomes that image
+	const now = await j(await fetch(`${API}/v2/project/${project.id}`, {headers: H}));
+	let body = fs.readFileSync(bodyFile, 'utf8');
+	body = body.replace(/\{\{img:([^}]+)\}\}/g, (all, title) => {
+		const g = now.gallery.find(x => x.title === title.trim());
+		if (!g) throw new Error('no gallery image called ' + title);
+		return `![${g.title}](${g.url})`;
+	});
+	const r = await fetch(`${API}/v2/project/${project.id}`, {
+		method: 'PATCH', headers: {...H, 'Content-Type': 'application/json'}, body: JSON.stringify({body}),
+	});
+	console.log('description:', r.status, r.status >= 300 ? await r.text() : '');
+
 }
