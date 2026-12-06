@@ -55,9 +55,17 @@ public final class WorldScan {
 	/** Scans again if it's been a second (cheap enough to call every frame). */
 	static void tick(Minecraft mc) {
 		long now = System.nanoTime();
-		if (now - lastScan < 1_000_000_000L || mc.level == null || mc.player == null) return;
+		boolean fast = MovingShots.moving() && MovingShots.speed() > 15;
+		if (now - lastScan < (fast ? 500_000_000L : 1_000_000_000L) || mc.level == null || mc.player == null) return;
 		lastScan = now;
-		scan(mc.level, mc.player.position());
+		Vec3 at = mc.player.position();
+		if (MovingShots.moving()) {
+			// on the move, look ahead along your path (further the faster you go): that's what's coming up
+			Vec3 h = MovingShots.heading();
+			at = at.add(new Vec3(h.x, 0, h.z).scale(Math.min(60, MovingShots.speed() * 1.2)));
+			at = new Vec3(at.x, mc.player.getY(), at.z);
+		}
+		scan(mc.level, at);
 	}
 
 	static void clear() {

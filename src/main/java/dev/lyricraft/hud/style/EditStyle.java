@@ -46,6 +46,8 @@ import java.util.Random;
 public final class EditStyle implements LyricStyle {
 
 	private static final double REACH = 28, AIR_DIST = 14;
+	/** Faster than this (an elytra, blocks a second) and lines ride along ahead of you instead of being passed in a second. */
+	private static final double RIDE_SPEED = 15;
 	private static final int FULL_BRIGHT = 0xF000F0;
 	private static final float FADE_S = 1.1f;
 	/** How thick the block letters are (font pixels) and how many slices make up the sides. */
@@ -59,8 +61,11 @@ public final class EditStyle implements LyricStyle {
 	private static final class Line {
 		final int index;
 		final String text;
-		final Vec3 anchor;
-		final Vector3f right, up, normal;
+		Vec3 anchor;
+		Vector3f right, up, normal;
+		/** Going fast (an elytra): the line rides along ahead of you until the next one comes. */
+		boolean follow;
+		double followDist;
 		final boolean onSurface;
 		final BlockState block;
 		final float scale;            // blocks per font pixel
@@ -216,6 +221,7 @@ public final class EditStyle implements LyricStyle {
 			if (l != null) {
 				// older lines dissolve; quickly if the new one lands on top of them
 				for (Line o : lines) {
+					o.follow = false; // left behind in mid-air: you fly past it
 					if (o.diedAt >= 0) continue;
 					boolean near = o.anchor.distanceTo(l.anchor) < Math.max(o.width * o.scale, l.width * l.scale) * 0.6;
 					o.diedAt = clock - (near ? 1.2f : 0f);
@@ -332,6 +338,7 @@ public final class EditStyle implements LyricStyle {
 		Vec3 cam = mc.player.getEyePosition();
 		Vec3 look = mc.player.getViewVector(1f);
 		double yawDeg = mc.player.getYRot(), reach = REACH, airDist = AIR_DIST;
+		boolean ride = MovingShots.moving() && MovingShots.speed() > RIDE_SPEED && index >= -1;
 		if (MovingShots.moving() && index >= -1) {
 			// on the move: ahead of where you're going, further the faster you go, so you fly into the words.
 			// Near something built, aim at it so the lyrics land on its walls.
@@ -360,7 +367,7 @@ public final class EditStyle implements LyricStyle {
 		BlockHitResult hit = mc.level.clip(new ClipContext(cam, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
 		Vec3 anchor;
 		Vector3f normal, right, up;
-		boolean surface = hit.getType() == HitResult.Type.BLOCK && hit.getLocation().distanceTo(cam) > 1.8;
+		boolean surface = !ride && hit.getType() == HitResult.Type.BLOCK && hit.getLocation().distanceTo(cam) > 1.8;
 		BlockState block = null;
 		double dist;
 		if (surface) {
@@ -379,7 +386,7 @@ public final class EditStyle implements LyricStyle {
 			// depth axis from right x up, so the text always faces you and isn't mirrored
 			normal = new Vector3f(right).cross(up).normalize();
 		} else {
-			dist = airDist;
+			dist = ride ? rideDist() : airDist;
 			anchor = cam.add(fw.x * dist, fw.y * dist, fw.z * dist);
 			normal = new Vector3f(fw).negate();
 			right = new Vector3f(camRight);
@@ -441,7 +448,7 @@ public final class EditStyle implements LyricStyle {
 		}
 		float height = rows * rowH;
 		// size: big, growing with distance, but never wider than about what you can see there
-		float scale = (float) Math.max(0.02, dist * 0.022) * (ch ? 1.2f : 1f) * (drop ? 1.15f : 1f);
+		float scale = (float) Math.max(0.02, dist * 0.022) * (ch ? 1.2f : 1f) * (drop ? 1.15f : 1f) * (ride ? 1.5f : 1f);
 		float maxW = (float) Math.max(2.5, dist * (surface ? 1.05 : 0.7));
 		scale = Math.min(scale, maxW / width);
 		// and never taller than about half of what you can see there (long lines wrap to 3-4 rows)
@@ -472,6 +479,10 @@ public final class EditStyle implements LyricStyle {
 			}
 		}
 		Line line = new Line(index, text, anchor, right, up, normal, surface, block, scale, words, wx, wy, ww, width, height, ch, drop, clock);
+		if (ride) {
+			line.follow = true;
+			line.followDist = dist;
+		}
 		line.art = art;
 		line.at = startsOf(words);
 		line.kinds = new WorldKeywords.Kind[words.length];
@@ -497,6 +508,39 @@ public final class EditStyle implements LyricStyle {
 		BlockPos below = BlockPos.containing(at.x, at.y - 0.1, at.z);
 		return !mc.level.getBlockState(below).getCollisionShape(mc.level, below).isEmpty()
 				&& mc.level.getBlockState(below.above()).getCollisionShape(mc.level, below.above()).isEmpty();
+	}
+
+	/** How far ahead a riding line sits: a bit further the faster you go. */
+	private static double rideDist() {
+		return Math.min(13, 8 + MovingShots.speed() * 0.12);
+	}
+
+	/**
+	 * Lines riding along with you at elytra speed: placed from where you are this very frame
+	 * (between ticks too, so they don't shake at 35 blocks a second), upright and facing you.
+	 */
+	private void ride(Minecraft mc) {
+		if (mc.player == null) return;
+		boolean fast = MovingShots.moving() && MovingShots.speed() > RIDE_SPEED * 0.6;
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		Vec3 eye = mc.player.getEyePosition(pt);
+		Vec3 h = MovingShots.heading();
+		Vec3 flat = new Vec3(h.x, 0, h.z);
+		if (flat.lengthSqr() < 1e-4) return;
+		flat = flat.normalize();
+		for (Line l : lines) {
+			if (!l.follow) continue;
+			if (!fast || l.diedAt >= 0) {
+				l.follow = false; // you slowed down: it stays where it is
+				continue;
+			}
+			// ahead along where you're really going (diving too), a little above it so it doesn't hide you
+			l.anchor = eye.add(h.scale(l.followDist)).add(0, 1.0, 0);
+			double yr = Math.atan2(-flat.x, flat.z);
+			l.right = new Vector3f((float) -Math.cos(yr), 0f, (float) -Math.sin(yr));
+			l.up = new Vector3f(0, 1, 0);
+			l.normal = new Vector3f((float) -flat.x, 0f, (float) -flat.z);
+		}
 	}
 
 	/**
@@ -819,6 +863,7 @@ public final class EditStyle implements LyricStyle {
 
 	private void submit(LevelRenderContext ctx, Minecraft mc) {
 		Vec3 cam = mc.gameRenderer.mainCamera().position();
+		ride(mc);
 		PoseStack pose = ctx.poseStack();
 		var out = ctx.submitNodeCollector();
 		Font font = mc.font;
