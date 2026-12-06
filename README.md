@@ -39,10 +39,14 @@ Made from going through a lot of the big Minecraft lyric edits on TikTok and Ree
 - About 470 songs people actually edit to have their own look: a name on the opening slide, a colour, a font, a sky that takes over on the chorus. They hit harder and get their own particles. The fonts come from your own computer (Impact for hype songs, bold serif for villain arcs, italic for sad ones, handwriting for love songs). The list is in `src/main/resources/assets/lyricraft/edit_songs.txt` if you want to add songs.
 - The world reacts to what's sung: "fire" sets the words alight, "rain" and "snow" bring weather, "storm" drops a lightning bolt on the word, "gold" throws gold out of it. This works in 13 languages, not just English.
 - The sky changes with the words: "night" turns it into a starry night (while the world stays as bright as it was), "sun" a golden sunset, "storm" a dark sky with rain. Only on your screen, the real time and weather don't change.
-- Cinematic camera: stand still and the view cuts to a new angle every line (a push-in on your face, a drone shot flying in, a low hero shot, a pull-back reveal...) and on every word of the chorus, with black bars and the words on screen. Pop and love songs get a hitsync look with mixed fonts. Move and it cuts straight back to your own view. It never changes where you're aiming.
+- Cinematic camera: stand still and the view cuts to a new angle every line (a push-in on your face, a drone shot flying in, a low hero shot, a pull-back reveal...) and on every word of the chorus, with black bars and the words on screen. Pop and love songs get a hitsync look with mixed fonts. It never changes where you're aiming.
+- On the move it keeps filming: running, riding, flying, or gliding with an elytra. Chase cam, side tracking, a shot from in front, a drone, and fly-bys where the camera waits ahead and you rocket past it. At elytra speed the line rides along ahead of you so you can read it, and gets left behind in mid-air when the next one comes. Attack, use something or open a menu and you're straight back in your own view.
+- It looks around for things you built (planks, glass, bricks, concrete...). Fly near your base and the camera circles it with you in the shot, and the lyrics land on its walls. You don't have to set anything up.
 - The camera zoom-punches on the beat, the first chorus is the big drop, and each song ends on a little credits card.
 
-If it's too much, there's **Edit: cinematic** (Off, Calm or Full) and **Edit: camera moves** in the Style tab.
+If it's too much, there's **Edit: cinematic** (Off, Calm or Full) and **Edit: camera moves** in the Style tab. Calm only films you standing still on the chorus.
+
+New players get a few tips at the top right the first time (like Minecraft's own), so they find the Edit style.
 
 ## Now Playing card
 
