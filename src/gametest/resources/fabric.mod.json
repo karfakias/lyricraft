@@ -4,8 +4,9 @@
 	"version": "1.2.0",
 	"name": "Lyricraft tests",
 	"environment": "client",
+	"mixins": ["lyricraft-gametest.mixins.json"],
 	"entrypoints": {
-		"fabric-client-gametest": ["dev.lyricraft.test.LyricraftClientGameTest", "dev.lyricraft.test.GalleryShots", "dev.lyricraft.test.PerfBench", "dev.lyricraft.test.EditShots", "dev.lyricraft.test.LangShots", "dev.lyricraft.test.EchoMoveShots"]
+		"fabric-client-gametest": ["dev.lyricraft.test.LyricraftClientGameTest", "dev.lyricraft.test.GalleryShots", "dev.lyricraft.test.PerfBench", "dev.lyricraft.test.EditShots", "dev.lyricraft.test.LangShots", "dev.lyricraft.test.EchoMoveShots", "dev.lyricraft.test.ShowcaseShots"]
 	},
 	"depends": {
 		"lyricraft": "*"

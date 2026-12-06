@@ -3,6 +3,7 @@
 //
 //   node tools/modrinth-release.mjs body                                   saves the current page text to build/modrinth-body-old.md
 //   node tools/modrinth-release.mjs release <jar> <notes.md> <page.md> <galleryDir>
+//   node tools/modrinth-release.mjs gallery-remove "Title one|Title two"
 //
 // Gallery images are named NN_[featured_]Title-with-dashes.png.
 import fs from 'node:fs';
@@ -33,6 +34,16 @@ if (cmd === 'body') {
 	console.log('gallery now:', project.gallery.map(g => g.title || g.url).join(' | '));
 	const versions = await j(await fetch(`${API}/v2/project/${SLUG}/version`, {headers: H}));
 	console.log('versions:', versions.map(v => v.version_number).join(', '));
+	process.exit(0);
+}
+
+if (cmd === 'gallery-remove') {
+	// node tools/modrinth-release.mjs gallery-remove "Title one|Title two"
+	const titles = new Set(rest[0].split('|').map(t => t.trim()));
+	for (const g of project.gallery.filter(g => titles.has(g.title))) {
+		const r = await fetch(`${API}/v2/project/${project.id}/gallery?${new URLSearchParams({url: g.url})}`, {method: 'DELETE', headers: H});
+		console.log('removed', g.title, r.status, r.status >= 300 ? await r.text() : '');
+	}
 	process.exit(0);
 }
 

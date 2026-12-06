@@ -1065,6 +1065,7 @@ public final class EditStyle implements LyricStyle {
 
 	/** A beam of light shooting up from the line on the drop (two crossed quads, additive). */
 	private static void beam(net.minecraft.client.renderer.SubmitNodeCollector out, PoseStack pose, Line l, int rgb, float alpha) {
+		if (Compat.shaders()) return; // shader packs (Photon) draw these soft glows as solid white; their own bloom does the job
 		if (alpha < 0.02f) return;
 		int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255, ai = Math.clamp(Math.round(alpha * 0.6f * 255), 0, 255);
 		float w = Math.max(0.4f, l.height * l.scale * 0.6f), h = 48f;
@@ -1099,6 +1100,7 @@ public final class EditStyle implements LyricStyle {
 	/** Soft additive glow around a box: bright inside, fading to nothing over a border. */
 	private static void glow(net.minecraft.client.renderer.SubmitNodeCollector out, PoseStack pose, float cx, float cy, float hw, float hh,
 	                         int rgb, float alpha) {
+		if (Compat.shaders()) return; // shader packs (Photon) draw these soft glows as solid white; their own bloom does the job
 		if (alpha < 0.02f) return;
 		int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255, ai = Math.clamp(Math.round(alpha * 0.55f * 255), 0, 255);
 		float e = hh * 1.6f;
@@ -1130,6 +1132,7 @@ public final class EditStyle implements LyricStyle {
 
 	/** A flat ring in the surface plane (additive): bright in the middle of the band, soft on both sides. */
 	private static void ring(net.minecraft.client.renderer.SubmitNodeCollector out, PoseStack pose, float outer, float inner, int rgb, float alpha) {
+		if (Compat.shaders()) return; // shader packs (Photon) draw these soft glows as solid white; their own bloom does the job
 		if (alpha < 0.02f) return;
 		int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255, ai = Math.clamp(Math.round(alpha * 255), 0, 255);
 		float mid = (outer + inner) / 2f;
