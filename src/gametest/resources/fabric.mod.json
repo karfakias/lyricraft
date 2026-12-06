@@ -1,11 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "lyricraft-gametest",
-	"version": "1.1.2",
+	"version": "1.2.0",
 	"name": "Lyricraft tests",
 	"environment": "client",
 	"entrypoints": {
-		"fabric-client-gametest": ["dev.lyricraft.test.LyricraftClientGameTest", "dev.lyricraft.test.GalleryShots", "dev.lyricraft.test.PerfBench"]
+		"fabric-client-gametest": ["dev.lyricraft.test.LyricraftClientGameTest", "dev.lyricraft.test.GalleryShots", "dev.lyricraft.test.PerfBench", "dev.lyricraft.test.EditShots", "dev.lyricraft.test.LangShots", "dev.lyricraft.test.EchoMoveShots"]
 	},
 	"depends": {
 		"lyricraft": "*"

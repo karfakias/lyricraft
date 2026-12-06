@@ -7,7 +7,8 @@ You don't log in to anything. Put the jar in your mods folder, play a song on Sp
 ## What it does
 
 - Shows synced lyrics for the song you're playing on the Spotify desktop app or the web player
-- 7 ways to show them: a normal line above the hotbar, lyrics that stay floating in the world where you looked, giant text in the sky, words orbiting around you, and more
+- 8 ways to show them: a normal line above the hotbar, lyrics that stay floating in the world where you looked, a Minecraft lyric edit with cinematic camera shots, giant text in the sky, words orbiting around you, and more
+- Works with lyrics in any language: Greek, Korean, Japanese, Chinese, Arabic, Hebrew, Hindi, Thai, Russian...
 - A Now Playing card with the album cover, song, artist and a progress bar
 - Optional "vibe" effects that light up your screen in the album's colours on every word
 - Overlays like a vinyl player, cassette, VHS filter, lo-fi rain and confetti
@@ -22,12 +23,26 @@ Press **N** in game to open the settings. If you have Mod Menu installed, it's a
 Switch with **K**.
 
 - **Classic** (the default): a scrolling lyric sheet above the hotbar. The current line fills in as it's sung.
-- **Echoes** (our favourite, give it a try): each new line appears where you're looking and stays there in the world. Walk around during a song and you leave a trail of lyrics behind you.
+- **Echoes** (our favourite, give it a try): each new line appears around where you're looking and stays there in the world. Walk around during a song and you leave a trail of lyrics behind you. When you sprint, ride, fly or glide, the line travels a few blocks ahead of you instead, so you can still read it.
+- **Edit**: turns the song into a Minecraft lyric edit, in the world itself. More on it below.
 - **Sky Writing**: huge lyrics in the sky that drift towards wherever you're looking. In caves, buildings, the Nether and the End it falls back to Classic so you can still read them.
 - **Orbit**: the words circle around you and pop as they're sung.
 - **Pop**: the words appear one at a time.
 - **Neon**: the line is a flickering neon sign.
 - **Wave**: the letters ride a wave.
+
+## Edit style
+
+Made from going through a lot of the big Minecraft lyric edits on TikTok and Reels, frame by frame.
+
+- Every line gets stamped onto whatever you're looking at (a wall, the ground, a tree, or the sky) as thick 3D block letters. It's real 3D text, so trees, blocks and mobs in front of it hide it. Words slam on one by one as they're sung and kick up dust from that block.
+- About 470 songs people actually edit to have their own look: a name on the opening slide, a colour, a font, a sky that takes over on the chorus. They hit harder and get their own particles. The fonts come from your own computer (Impact for hype songs, bold serif for villain arcs, italic for sad ones, handwriting for love songs). The list is in `src/main/resources/assets/lyricraft/edit_songs.txt` if you want to add songs.
+- The world reacts to what's sung: "fire" sets the words alight, "rain" and "snow" bring weather, "storm" drops a lightning bolt on the word, "gold" throws gold out of it. This works in 13 languages, not just English.
+- The sky changes with the words: "night" turns it into a starry night (while the world stays as bright as it was), "sun" a golden sunset, "storm" a dark sky with rain. Only on your screen, the real time and weather don't change.
+- Cinematic camera: stand still and the view cuts to a new angle every line (a push-in on your face, a drone shot flying in, a low hero shot, a pull-back reveal...) and on every word of the chorus, with black bars and the words on screen. Pop and love songs get a hitsync look with mixed fonts. Move and it cuts straight back to your own view. It never changes where you're aiming.
+- The camera zoom-punches on the beat, the first chorus is the big drop, and each song ends on a little credits card.
+
+If it's too much, there's **Edit: cinematic** (Off, Calm or Full) and **Edit: camera moves** in the Style tab.
 
 ## Now Playing card
 
@@ -49,7 +64,7 @@ Vinyl, Cassette, VHS, Synthwave, Visualizer, Lo-fi Rain, Starry Night, Oscillosc
 
 Players who use Lyricraft get a green ♫ after their name, in the tab list and above their head. If they're listening to something, the line they're hearing right now floats above their head, filling in as it's sung, with the song name under it. Yours shows to them too, and you can see your own in third person (F5).
 
-If a friend near you uses the Echoes style, you see their panels too, in the same spots in the world, with their name and their own colour. They only show for players close by (48 blocks) in the same world, at most 12 at a time, and they never cover your own panels or each other: they slide out of the way, or stay hidden if there's no room.
+If a friend near you uses the Echoes style, you see their panels too, in the same spots in the world, with their name and their own colour. They only show for players close by (48 blocks) in the same world, at most 8 at a time, and they never cover your own panels or each other: they slide out of the way, or stay hidden if there's no room.
 
 This works on any server without a server mod, through a small Lyricraft online service. It works with official and offline accounts. Your Minecraft login never leaves the game: official accounts are checked with the key Minecraft already uses to sign chat messages. Only your song, artist, current line and where your Echoes panels are placed are shared, and only with players who are on the same server as you (you both see each other in the tab list). Nobody can look you up from elsewhere, and nothing is stored. Other players never see your IP address.
 
@@ -101,6 +116,12 @@ LRCLIB doesn't have every song yet, especially new or less popular ones. You can
 
 **Something else is playing too, like YouTube. Which one does it show?**
 The Spotify app always wins. If that isn't open, it uses whichever browser tab is playing.
+
+**Does it work with lyrics that aren't in English?**
+Yes. Arabic and Hebrew read right to left, and for the Edit style it finds a font on your computer that has the letters (Korean, Japanese, Chinese, Hindi, Thai...).
+
+**Does it work with Sodium and Iris?**
+Yes, tested with Sodium and Iris, with and without shaders. With a shader pack on, the Edit style's sky looks show as a colour grade over the screen, since shader packs draw their own sky.
 
 **Will a server know I'm using it?**
 No. It only runs on your side. Other Lyricraft players can see your badge, though, unless you switch Online features off.
