@@ -92,6 +92,8 @@ public final class Config {
 	public Cinematic editCinematic = null;
 	/** Edit style: keywords change the sky (night, sunset, storm...), on your screen only. */
 	public boolean editScenes = true;
+	/** Tips (the little popups at the top right) already shown once. */
+	public java.util.List<String> seenTips = new java.util.ArrayList<>();
 	/** The Cinematic setting (Full unless angles were switched off before it existed). */
 	public Cinematic cinematic() {
 		return editCinematic != null ? editCinematic : editAngles ? Cinematic.FULL : Cinematic.OFF;
@@ -141,6 +143,7 @@ public final class Config {
 					if (c.position == null) c.position = Position.ABOVE_HOTBAR;
 					if (c.style == null) c.style = Style.CLASSIC;
 					if (c.vibe == null) c.vibe = Vibe.SUBTLE;
+					if (c.seenTips == null) c.seenTips = new java.util.ArrayList<>();
 					if (c.overlay == null) c.overlay = Overlay.NONE;
 					if (c.cardStyle == null) c.cardStyle = CardStyle.CARD;
 					if (c.cardTheme == null) c.cardTheme = CardTheme.GLASS;

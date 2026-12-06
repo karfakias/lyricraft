@@ -47,6 +47,11 @@ public final class LyricraftClient implements ClientModInitializer {
 
 	private KeyMapping toggleKey, styleKey, vibeKey, overlayKey, menuKey, earlierKey, laterKey, moveKey;
 
+	/** The key that opens the settings (for tips that mention it). */
+	public KeyMapping menuKey() {
+		return menuKey;
+	}
+
 	public static LyricraftClient get() {
 		return instance;
 	}
@@ -70,6 +75,7 @@ public final class LyricraftClient implements ClientModInitializer {
 			online.tick(client);
 			tracker.setAutoSync(config.autoSync);
 			MediaSnapshot now = tracker.current();
+			dev.lyricraft.hud.Tips.tick(client, config, now != null && tracker.isPlaying() && lyrics() != null, styleKey, menuKey);
 			vibe.tick(client, config, now, lyrics(), tracker.positionMs() - currentOffsetMs(),
 					config.enabled && tracker.isPlaying());
 		});
