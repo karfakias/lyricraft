@@ -73,6 +73,10 @@ public final class ShowcaseShots implements FabricClientGameTest {
 				ctx.waitTicks(40);
 			}
 
+			if (mode.equals("fly")) {
+				fly(ctx, world, mod, cfg, lyrics, tag);
+				return;
+			}
 			if (mode.equals("credits")) {
 				go(ctx, world, Biomes.CHERRY_GROVE, 0f);
 				server.runCommand("time set 12400");
@@ -243,6 +247,108 @@ public final class ShowcaseShots implements FabricClientGameTest {
 			mod.showDemo(null, null);
 			CoverArt.showDemo(null, null);
 		});
+	}
+
+	/**
+	 * Flying over something built while a song plays, then running across open ground: the
+	 * camera should film it all by itself (chase, side, drone, front, and an orbit round the build).
+	 */
+	private static void fly(ClientGameTestContext ctx, TestSingleplayerContext world, LyricraftClient mod, Config cfg, Lyrics lyrics, String tag) {
+		TestServerContext server = world.getServer();
+		go(ctx, world, Biomes.MEADOW, 0f);
+		server.runCommand("time set 11600");
+		int[] at = ctx.computeOnClient(mc -> new int[]{mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()});
+		// a tower and a little house, 40 blocks north
+		int bx = at[0], by = at[1], bz = at[2] - 40;
+		cmd(server, "fill %d %d %d %d %d %d stone_bricks", bx - 5, by - 1, bz - 5, bx + 5, by - 1, bz + 5);
+		cmd(server, "fill %d %d %d %d %d %d stone_bricks hollow", bx - 4, by, bz - 4, bx + 4, by + 16, bz + 4);
+		for (int y = by + 3; y <= by + 13; y += 5) {
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 1, y, bz - 4, bx + 1, y + 2, bz - 4);
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 1, y, bz + 4, bx + 1, y + 2, bz + 4);
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 4, y, bz - 1, bx - 4, y + 2, bz + 1);
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx + 4, y, bz - 1, bx + 4, y + 2, bz + 1);
+		}
+		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 5, by + 17, bz - 5, bx + 5, by + 17, bz + 5);
+		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 3, by + 18, bz - 3, bx + 3, by + 18, bz + 3);
+		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 1, by + 19, bz - 1, bx + 1, by + 19, bz + 1);
+		for (int[] c : new int[][]{{-5, -5}, {5, -5}, {-5, 5}, {5, 5}}) cmd(server, "setblock %d %d %d lantern", bx + c[0], by + 18, bz + c[1]);
+		cmd(server, "fill %d %d %d %d %d %d oak_planks hollow", bx + 9, by, bz - 3, bx + 17, by + 5, bz + 4);
+		cmd(server, "fill %d %d %d %d %d %d glass_pane", bx + 12, by + 2, bz - 3, bx + 14, by + 3, bz - 3);
+		cmd(server, "fill %d %d %d %d %d %d spruce_planks", bx + 8, by + 6, bz - 4, bx + 18, by + 6, bz + 5);
+		ctx.waitTicks(40);
+
+		ctx.runOnClient(mc -> {
+			mc.player.getAbilities().flying = true;
+			cfg.style = Config.Style.EDIT;
+			cfg.editCinematic = Config.Cinematic.FULL;
+			cfg.showNowPlaying = false;
+		});
+		String[] song = {"Believer", "Imagine Dragons"};
+		start(ctx, mod, song, lyrics);
+		play(ctx, mod, song, lyrics, 2, 0);
+
+		// fly in from the south, circle the tower, fly off; a frame every second
+		double cx = bx + 0.5, cz = bz + 0.5, alt = by + 14;
+		double[] pos = {cx, alt, at[2] + 10.5};
+		int shot = 0;
+		for (int t = 0; t < 420; t++) {
+			double x, y = alt, z, yaw;
+			if (t < 90) { // straight in, 9 blocks a second
+				x = cx;
+				z = at[2] + 10.5 - t * 0.45;
+				yaw = 180;
+			} else if (t < 330) { // round the tower
+				double a = Math.toRadians(90 + (t - 90) * 1.5);
+				x = cx + Math.cos(a) * 22;
+				z = cz + Math.sin(a) * 22;
+				yaw = Math.toDegrees(Math.atan2(-(-Math.sin(a)), Math.cos(a)));
+				y = alt + 4 * Math.sin((t - 90) / 40.0);
+			} else { // and away
+				x = pos[0] + 0.45;
+				z = pos[2];
+				yaw = -90;
+			}
+			pos[0] = x;
+			pos[1] = y;
+			pos[2] = z;
+			float fy = (float) yaw;
+			double fx = x, fyy = y, fz = z;
+			ctx.runOnClient(mc -> {
+				var pl = mc.player;
+				pl.setDeltaMovement(0, 0, 0);
+				pl.setPos(fx, fyy, fz);
+				pl.setYRot(fy);
+				pl.yRotO = fy;
+				pl.setXRot(8f);
+				pl.xRotO = 8f;
+			});
+			ctx.waitTicks(1);
+			if (t % 20 == 10) ctx.takeScreenshot(tag + "fly-" + String.format("%02d", ++shot));
+		}
+
+		// on foot: run across the meadow
+		ctx.runOnClient(mc -> mc.player.getAbilities().flying = false);
+		go(ctx, world, Biomes.MEADOW, 0f);
+		double[] p0 = ctx.computeOnClient(mc -> new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot()});
+		double r = Math.toRadians(p0[3]);
+		for (int t = 0; t < 120; t++) {
+			double x = p0[0] - Math.sin(r) * t * 0.28, z = p0[2] + Math.cos(r) * t * 0.28;
+			ctx.runOnClient(mc -> {
+				var pl = mc.player;
+				int gy = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+				pl.setPos(x, gy, z);
+			});
+			ctx.waitTicks(1);
+			if (t % 20 == 10) ctx.takeScreenshot(tag + "run-" + (t / 20 + 1));
+		}
+		ctx.runOnClient(mc -> {
+			mod.showDemo(null, null);
+			CoverArt.showDemo(null, null);
+		});
+	}
+
+	private static void cmd(TestServerContext server, String format, Object... args) {
+		server.runCommand(String.format(format, args));
 	}
 
 	/** The credits card after the last line (the song plays a while first, so its opening slide is long gone). */
