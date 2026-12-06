@@ -211,7 +211,7 @@ public final class EditShots implements FabricClientGameTest {
 	}
 
 	/** Turns on a shader pack through Iris (reflection, so the tests don't need Iris to build). */
-	private static void shaderPack(java.nio.file.Path zip) {
+	static void shaderPack(java.nio.file.Path zip) {
 		try {
 			Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
 			java.nio.file.Path dir = (java.nio.file.Path) iris.getMethod("getShaderpacksDirectory").invoke(null);

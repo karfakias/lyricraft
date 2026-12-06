@@ -38,3 +38,6 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# your own Modrinth token, never upload it
+modrinth-token.txt

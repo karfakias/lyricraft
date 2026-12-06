@@ -39,6 +39,12 @@ public final class EchoMoveShots implements FabricClientGameTest {
 			server.runCommand(String.format("tp @a %d.5 %d %d.5 180 0", x, y, z));
 			ctx.waitTicks(20);
 			world.getConnection().waitForChunksRender();
+			String pack = System.getenv("LYRICRAFT_SHADERPACK");
+			if (pack != null && !pack.isBlank()) {
+				ctx.runOnClient(mc -> EditShots.shaderPack(java.nio.file.Path.of(pack)));
+				ctx.waitTicks(40);
+				world.getConnection().waitForChunksRender();
+			}
 			ctx.runOnClient(mc -> {
 				mc.options.guiScale().set(3);
 				mc.options.bobView().set(false);
