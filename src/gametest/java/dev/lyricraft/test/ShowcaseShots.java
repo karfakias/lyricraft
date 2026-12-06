@@ -73,6 +73,10 @@ public final class ShowcaseShots implements FabricClientGameTest {
 				ctx.waitTicks(40);
 			}
 
+			if (mode.equals("elytra")) {
+				elytra(ctx, world, mod, cfg, lyrics, tag);
+				return;
+			}
 			if (mode.equals("fly")) {
 				fly(ctx, world, mod, cfg, lyrics, tag);
 				return;
@@ -260,21 +264,7 @@ public final class ShowcaseShots implements FabricClientGameTest {
 		int[] at = ctx.computeOnClient(mc -> new int[]{mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()});
 		// a tower and a little house, 40 blocks north
 		int bx = at[0], by = at[1], bz = at[2] - 40;
-		cmd(server, "fill %d %d %d %d %d %d stone_bricks", bx - 5, by - 1, bz - 5, bx + 5, by - 1, bz + 5);
-		cmd(server, "fill %d %d %d %d %d %d stone_bricks hollow", bx - 4, by, bz - 4, bx + 4, by + 16, bz + 4);
-		for (int y = by + 3; y <= by + 13; y += 5) {
-			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 1, y, bz - 4, bx + 1, y + 2, bz - 4);
-			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 1, y, bz + 4, bx + 1, y + 2, bz + 4);
-			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 4, y, bz - 1, bx - 4, y + 2, bz + 1);
-			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx + 4, y, bz - 1, bx + 4, y + 2, bz + 1);
-		}
-		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 5, by + 17, bz - 5, bx + 5, by + 17, bz + 5);
-		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 3, by + 18, bz - 3, bx + 3, by + 18, bz + 3);
-		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 1, by + 19, bz - 1, bx + 1, by + 19, bz + 1);
-		for (int[] c : new int[][]{{-5, -5}, {5, -5}, {-5, 5}, {5, 5}}) cmd(server, "setblock %d %d %d lantern", bx + c[0], by + 18, bz + c[1]);
-		cmd(server, "fill %d %d %d %d %d %d oak_planks hollow", bx + 9, by, bz - 3, bx + 17, by + 5, bz + 4);
-		cmd(server, "fill %d %d %d %d %d %d glass_pane", bx + 12, by + 2, bz - 3, bx + 14, by + 3, bz - 3);
-		cmd(server, "fill %d %d %d %d %d %d spruce_planks", bx + 8, by + 6, bz - 4, bx + 18, by + 6, bz + 5);
+		tower(server, bx, by, bz);
 		ctx.waitTicks(40);
 
 		ctx.runOnClient(mc -> {
@@ -340,6 +330,92 @@ public final class ShowcaseShots implements FabricClientGameTest {
 			});
 			ctx.waitTicks(1);
 			if (t % 20 == 10) ctx.takeScreenshot(tag + "run-" + (t / 20 + 1));
+		}
+		ctx.runOnClient(mc -> {
+			mod.showDemo(null, null);
+			CoverArt.showDemo(null, null);
+		});
+	}
+
+	/** A stone-brick tower with windows, a plank roof and lanterns, and a little plank house next to it. */
+	private static void tower(TestServerContext server, int bx, int by, int bz) {
+		cmd(server, "fill %d %d %d %d %d %d stone_bricks", bx - 5, by - 1, bz - 5, bx + 5, by - 1, bz + 5);
+		cmd(server, "fill %d %d %d %d %d %d stone_bricks hollow", bx - 4, by, bz - 4, bx + 4, by + 16, bz + 4);
+		for (int y = by + 3; y <= by + 13; y += 5) {
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 1, y, bz - 4, bx + 1, y + 2, bz - 4);
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 1, y, bz + 4, bx + 1, y + 2, bz + 4);
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx - 4, y, bz - 1, bx - 4, y + 2, bz + 1);
+			cmd(server, "fill %d %d %d %d %d %d glass_pane", bx + 4, y, bz - 1, bx + 4, y + 2, bz + 1);
+		}
+		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 5, by + 17, bz - 5, bx + 5, by + 17, bz + 5);
+		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 3, by + 18, bz - 3, bx + 3, by + 18, bz + 3);
+		cmd(server, "fill %d %d %d %d %d %d dark_oak_planks", bx - 1, by + 19, bz - 1, bx + 1, by + 19, bz + 1);
+		for (int[] c : new int[][]{{-5, -5}, {5, -5}, {-5, 5}, {5, 5}}) cmd(server, "setblock %d %d %d lantern", bx + c[0], by + 18, bz + c[1]);
+		cmd(server, "fill %d %d %d %d %d %d oak_planks hollow", bx + 9, by, bz - 3, bx + 17, by + 5, bz + 4);
+		cmd(server, "fill %d %d %d %d %d %d glass_pane", bx + 12, by + 2, bz - 3, bx + 14, by + 3, bz - 3);
+		cmd(server, "fill %d %d %d %d %d %d spruce_planks", bx + 8, by + 6, bz - 4, bx + 18, by + 6, bz + 5);
+	}
+
+	/**
+	 * An elytra flight at real elytra speed (35 blocks a second) from high up: a long glide in,
+	 * a dive past the tower, a climb and a banking turn, while a song plays.
+	 */
+	private static void elytra(ClientGameTestContext ctx, TestSingleplayerContext world, LyricraftClient mod, Config cfg, Lyrics lyrics, String tag) {
+		TestServerContext server = world.getServer();
+		go(ctx, world, Biomes.MEADOW, 0f);
+		server.runCommand("time set 11800");
+		int[] at = ctx.computeOnClient(mc -> new int[]{mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()});
+		int bx = at[0], by = at[1], bz = at[2] - 40;
+		tower(server, bx, by, bz);
+		server.runCommand("item replace entity @a armor.chest with elytra");
+		server.runCommand("gamemode survival @a");
+		server.runCommand("effect give @a resistance 999 10 true");
+		double cx = bx + 0.5, cz = bz + 0.5;
+		// start 140 blocks south, 60 up
+		double[] p = {cx + 10, by + 60, cz + 140};
+		server.runCommand(String.format("tp @a %.1f %.1f %.1f 180 10", p[0], p[1], p[2]));
+		ctx.waitTicks(60);
+		ctx.runOnClient(mc -> {
+			cfg.style = Config.Style.EDIT;
+			cfg.editCinematic = Config.Cinematic.FULL;
+			cfg.showNowPlaying = false;
+		});
+		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(net.minecraft.world.entity.player.Player::startFallFlying));
+		ctx.runOnClient(mc -> mc.player.startFallFlying());
+		String[] song = {"Believer", "Imagine Dragons"};
+		start(ctx, mod, song, lyrics);
+		play(ctx, mod, song, lyrics, 2, 0);
+
+		double speed = 1.75; // blocks a tick
+		double yaw = 180, pitch;
+		int shot = 0;
+		for (int t = 0; t < 300; t++) {
+			double dy;
+			if (t < 70) dy = -0.15;                 // long glide in
+			else if (t < 120) dy = -0.6;            // dive towards the tower
+			else if (t < 170) dy = 0.7;             // pull up past it
+			else dy = 0.05;
+			if (t >= 170) yaw -= 1.2;               // bank into a turn
+			pitch = -Math.toDegrees(Math.atan2(dy, speed));
+			double r = Math.toRadians(yaw);
+			p[0] += -Math.sin(r) * speed;
+			p[2] += Math.cos(r) * speed;
+			p[1] += dy;
+			double fx = p[0], fy = p[1], fz = p[2];
+			float fyaw = (float) yaw, fpitch = (float) pitch;
+			double vx = -Math.sin(r) * speed, vz = Math.cos(r) * speed, vy = dy;
+			ctx.runOnClient(mc -> {
+				var pl = mc.player;
+				pl.setPos(fx, fy, fz);
+				pl.setDeltaMovement(vx, vy, vz);
+				pl.setYRot(fyaw);
+				pl.yRotO = fyaw;
+				pl.setXRot(fpitch);
+				pl.xRotO = fpitch;
+				if (!pl.isFallFlying()) pl.startFallFlying();
+			});
+			ctx.waitTicks(1);
+			if (t % 15 == 8) ctx.takeScreenshot(tag + "elytra-" + String.format("%02d", ++shot));
 		}
 		ctx.runOnClient(mc -> {
 			mod.showDemo(null, null);
