@@ -1,6 +1,8 @@
 # To do
 
 - [ ] Fix Echoes when moving and flying with an elytra and fireworks
+- [ ] Edit style: when pausing, big glowing cyan panels float around in the world (seen with shaders). Find what's drawing them and fix it
+- [ ] Cinematic key: work out when the cinematic popup should show up, give it a standard keybind, and make it changeable both in the Lyricraft menu and in Minecraft's Controls settings
 
 ## Still to check
 
