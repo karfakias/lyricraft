@@ -63,9 +63,10 @@ if (cmd === 'release') {
 				{project_id: 'mOgUt4GM', dependency_type: 'optional'}, // Mod Menu
 			],
 			game_versions: ['26.3'],
-			version_type: 'release',
+			// MODRINTH_TYPE=beta (or alpha) to put it out as a beta
+			version_type: process.env.MODRINTH_TYPE || 'release',
 			loaders: ['fabric'],
-			featured: true,
+			featured: !process.env.MODRINTH_TYPE || process.env.MODRINTH_TYPE === 'release',
 			project_id: project.id,
 			file_parts: ['file'],
 			primary_file: 'file',
