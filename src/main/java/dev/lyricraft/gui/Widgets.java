@@ -144,6 +144,46 @@ final class Widgets {
 		}
 	}
 
+	/**
+	 * A key binding: click it, press a key, done (Escape unbinds it). The same binding as in
+	 * Minecraft's Controls screen, so changing it in either place changes both.
+	 */
+	static final class KeyBind extends Base {
+		/** The one waiting for a key press, if any. */
+		static KeyBind listening;
+		private final net.minecraft.client.KeyMapping mapping;
+
+		KeyBind(int x, int y, int w, String label, net.minecraft.client.KeyMapping mapping, String help) {
+			super(x, y, w, 20, label, help);
+			this.mapping = mapping;
+		}
+
+		@Override
+		public void onClick(MouseButtonEvent e, boolean doubleClick) {
+			listening = listening == this ? null : this;
+		}
+
+		/** A key was pressed while this one was waiting: bind it. */
+		boolean key(net.minecraft.client.input.KeyEvent e) {
+			mapping.setKey(e.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(e));
+			net.minecraft.client.KeyMapping.resetMapping();
+			net.minecraft.client.Minecraft.getInstance().options.save();
+			listening = null;
+			return true;
+		}
+
+		@Override
+		protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
+			boolean waiting = listening == this;
+			background(g, waiting);
+			Font f = font();
+			String v = waiting ? "> press a key <" : mapping.isUnbound() ? "none" : mapping.getTranslatedKeyMessage().getString();
+			int right = getRight() - 7;
+			g.text(f, v, right - f.width(v), textY(), waiting ? 0xFFFFFFFF : 0xFF000000 | accent.getAsInt(), false);
+			g.text(f, Draw.ellipsize(f, getMessage().getString(), right - f.width(v) - 10 - getX() - 7), getX() + 7, textY(), 0xFFB0B0BA, false);
+		}
+	}
+
 	/** Plain button. {@code primary} = filled with the accent colour. */
 	static final class Action extends Base {
 		private final Runnable run;

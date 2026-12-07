@@ -45,7 +45,12 @@ public final class LyricraftClient implements ClientModInitializer {
 	private volatile String toast;
 	private volatile long toastUntilNanos;
 
-	private KeyMapping toggleKey, styleKey, vibeKey, overlayKey, menuKey, earlierKey, laterKey, moveKey;
+	private KeyMapping toggleKey, styleKey, vibeKey, overlayKey, menuKey, earlierKey, laterKey, moveKey, cinematicKey;
+
+	/** The key that switches the Edit style's cinematic camera (off / calm / full). */
+	public KeyMapping cinematicKey() {
+		return cinematicKey;
+	}
 
 	/** The key that opens the settings (for tips that mention it). */
 	public KeyMapping menuKey() {
@@ -69,6 +74,7 @@ public final class LyricraftClient implements ClientModInitializer {
 		earlierKey = register("key.lyricraft.offset_down", InputConstants.KEY_LBRACKET, category);
 		laterKey = register("key.lyricraft.offset_up", InputConstants.KEY_RBRACKET, category);
 		moveKey = register("key.lyricraft.cycle_position", InputConstants.UNKNOWN.getValue(), category);
+		cinematicKey = register("key.lyricraft.cinematic", InputConstants.KEY_G, category);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			handleKeys();
@@ -137,6 +143,17 @@ public final class LyricraftClient implements ClientModInitializer {
 		while (menuKey.consumeClick()) {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.gui.screen() == null) mc.gui.setScreen(new LyricraftScreen(this, null));
+		}
+		while (cinematicKey.consumeClick()) {
+			Config.Cinematic[] all = Config.Cinematic.values();
+			config.editCinematic = all[(config.cinematic().ordinal() + 1) % all.length];
+			config.editAngles = config.editCinematic != Config.Cinematic.OFF;
+			config.save();
+			showToast("Cinematic: " + switch (config.editCinematic) {
+				case OFF -> "Off";
+				case CALM -> "Calm";
+				case FULL -> "Full";
+			} + (config.style == Config.Style.EDIT ? "" : " (Edit style)"));
 		}
 		while (toggleKey.consumeClick()) {
 			config.enabled = !config.enabled;

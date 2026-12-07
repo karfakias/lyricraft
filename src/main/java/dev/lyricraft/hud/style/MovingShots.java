@@ -37,7 +37,6 @@ public final class MovingShots {
 	private static Vec3 lastPos, velocity = Vec3.ZERO, heading = new Vec3(0, 0, 1);
 	/** The camera, kept relative to you (so it never lags behind at speed), and where it looks. */
 	private static Vec3 camRel;
-	private static boolean announced;
 	/** Where the camera waits for a fly-by (fixed in the world). */
 	private static Vec3 flybyPos;
 	/** Faster than this and it's elytra territory: fly-bys, bigger shots. */
@@ -84,11 +83,10 @@ public final class MovingShots {
 		if (!moving && movingFor > 0.5f) {
 			moving = true;
 			cut(false);
-			if (!announced) {
-				announced = true;
-				var mod = dev.lyricraft.LyricraftClient.get();
-				dev.lyricraft.hud.Tips.movingShot(mc, mod.config, mod.menuKey());
-			}
+			// shown once each (they wait if another tip just showed)
+			var mod = dev.lyricraft.LyricraftClient.get();
+			dev.lyricraft.hud.Tips.cinematicShot(mc, mod.config, mod.cinematicKey());
+			dev.lyricraft.hud.Tips.movingShot(mc, mod.config, mod.cinematicKey());
 		}
 		if (moving && slowFor > 0.8f) stop();
 		if (moving && kind == Kind.ORBIT) orbitAngle += dt * 9f;

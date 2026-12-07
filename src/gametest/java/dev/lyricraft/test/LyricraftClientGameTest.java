@@ -156,6 +156,48 @@ public final class LyricraftClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("lyricraft-05-menu-after-drag");
 
+			// ---------------------------------------------------------- cinematic key: in the menu and in game
+			{
+				var key = ctx.computeOnClient(mc -> LyricraftClient.get().cinematicKey());
+				check(ctx.computeOnClient(mc -> key.getDefaultKey().getName()).equals("key.keyboard.g"), "the cinematic key is G by default");
+				// rebind it from the Lyricraft menu (scroll down to it first if it's below the fold)
+				int gh = ctx.computeOnClient(mc -> mc.getWindow().getGuiScaledHeight());
+				float px = ctx.computeOnClient(mc -> panelCenterX(mc));
+				moveTo(ctx, px, gh / 2f);
+				ctx.getInput().scroll(-10);
+				ctx.waitTicks(3);
+				check(widgetCenter(ctx, "Cinematic key") != null, "the Style tab has the cinematic key");
+				clickWidget(ctx, "Cinematic key");
+				ctx.takeScreenshot("lyricraft-05b-cinematic-key-waiting");
+				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_B);
+				ctx.waitTicks(2);
+				check(ctx.computeOnClient(mc -> key.saveString()).equals("key.keyboard.b"), "the cinematic key can be changed in the menu");
+				ctx.runOnClient(mc -> {
+					key.setKey(key.getDefaultKey());
+					net.minecraft.client.KeyMapping.resetMapping();
+				});
+				// pressing it in game cycles off / calm / full
+				ctx.setScreen(() -> null);
+				ctx.runOnClient(mc -> cfg.editCinematic = Config.Cinematic.FULL);
+				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
+				ctx.waitTicks(3);
+				check(ctx.computeOnClient(mc -> cfg.cinematic()) == Config.Cinematic.OFF, "the cinematic key goes Full -> Off");
+				ctx.takeScreenshot("lyricraft-05c-cinematic-key-toast");
+				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
+				ctx.waitTicks(3);
+				check(ctx.computeOnClient(mc -> cfg.cinematic()) == Config.Cinematic.CALM, "then Off -> Calm");
+				ctx.runOnClient(mc -> cfg.editCinematic = Config.Cinematic.FULL);
+				// how the tip looks (tips themselves stay off in tests)
+				ctx.runOnClient(mc -> mc.gui.toastManager().addToast(new net.minecraft.client.gui.components.toasts.TutorialToast(mc.font,
+						net.minecraft.client.gui.components.toasts.TutorialToast.Icons.MOVEMENT_KEYS,
+						net.minecraft.network.chat.Component.literal("Cinematic shot"),
+						net.minecraft.network.chat.Component.literal("Press G: off, calm or full"), false, 9000)));
+				ctx.waitTicks(30);
+				ctx.takeScreenshot("lyricraft-05d-cinematic-tip");
+				ctx.setScreen(() -> new LyricraftScreen(LyricraftClient.get(), null));
+				ctx.waitTicks(10);
+			}
+
 			// every tab really switches (each has a widget only it shows)
 			String[][] tabs = {{"Card", "Show the card"}, {"Lyrics", "Hide when paused"}, {"Vibe", "Edge glow"},
 					{"Overlay", "Confetti"}, {"Sync", "Auto-sync"}, {"Style", "Echoes"}};

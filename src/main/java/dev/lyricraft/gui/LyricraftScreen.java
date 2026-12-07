@@ -175,9 +175,13 @@ public final class LyricraftScreen extends Screen implements LyricraftUi {
 			cfg().editCinematic = cine[Math.floorMod(cfg().cinematic().ordinal() + d, cine.length)];
 			cfg().editAngles = cfg().editCinematic != Config.Cinematic.OFF;
 			cfg().save();
-		}, "In the Edit style, the view cuts to camera angles around you, with black bars and the words on screen. "
-				+ "Calm: only on the chorus, gentle shots. Full: a new angle every line and a cut on every chorus word. "
-				+ "Only while you stand still; move and it cuts straight back."));
+		}, "In the Edit style, the camera films you: black bars, the words on screen, new angles on the lines. "
+				+ "Full: every line, every chorus word, and while you run, ride, fly or glide. "
+				+ "Calm: only standing still, on the chorus. Attacking, using something or opening a menu always puts you back."));
+		y += 22;
+		add(new Widgets.KeyBind(cx0, y, cw, "Cinematic key", mod.cinematicKey(),
+				"Switches cinematic off / calm / full while you play. Click, then press a key (Escape: no key). "
+						+ "It's also in Options > Controls > Key Binds > Lyricraft."));
 		y += 22;
 		toggle(cx0, y, cw, "Edit: sky follows the words", () -> cfg().editScenes, v -> cfg().editScenes = v,
 				"In the Edit style, words like night, sun, storm, rain or heaven change the sky for a few seconds: starry night, golden sunset, a storm... Only on your screen, and the world stays as bright as it was.");
@@ -186,6 +190,18 @@ public final class LyricraftScreen extends Screen implements LyricraftUi {
 				"In the Edit style, " + dev.lyricraft.hud.style.EditSongs.size() + " popular songs get stronger hits and particles that fit them: hearts, rain, sparks, soul flames, notes.");
 		info = "";
 		return y + 22;
+	}
+
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
+		if (Widgets.KeyBind.listening != null) return Widgets.KeyBind.listening.key(e);
+		return super.keyPressed(e);
+	}
+
+	@Override
+	public void removed() {
+		Widgets.KeyBind.listening = null;
+		super.removed();
 	}
 
 	private Widgets.Chip styleChip(Config.Style s, int x, int y, int w) {

@@ -37,21 +37,26 @@ public final class Tips {
 		if (cfg.style != Config.Style.EDIT) {
 			show(mc, cfg, "edit_style", TutorialToast.Icons.MOUSE, "New: Edit style",
 					"Press " + key(styleKey) + " to turn songs into a Minecraft edit");
-		} else {
-			show(mc, cfg, "edit_cinematic", TutorialToast.Icons.MOVEMENT_KEYS, "Cinematic shots",
-					"Stand still or just fly around, the camera does the rest");
 		}
 	}
 
+	/** The first time the camera cuts to a cinematic shot: what it is and how to control it. */
+	public static void cinematicShot(Minecraft mc, Config cfg, KeyMapping cinematicKey) {
+		if (TESTING) return;
+		show(mc, cfg, "edit_cinematic", TutorialToast.Icons.MOVEMENT_KEYS, "Cinematic shot",
+				"Press " + key(cinematicKey) + ": off, calm or full");
+	}
+
 	/** The first time the camera films you on the move. */
-	public static void movingShot(Minecraft mc, Config cfg, KeyMapping menuKey) {
+	public static void movingShot(Minecraft mc, Config cfg, KeyMapping cinematicKey) {
 		if (TESTING) return;
 		show(mc, cfg, "edit_moving", TutorialToast.Icons.MOVEMENT_KEYS, "Filming you on the move",
-				"Too much? Calm or Off in " + key(menuKey) + " > Style");
+				"Too much? " + key(cinematicKey) + " for calm or off");
 	}
 
 	private static void show(Minecraft mc, Config cfg, String id, TutorialToast.Icons icon, String title, String text) {
-		if (cfg.seenTips.contains(id)) return;
+		// never two at once: if one just showed, this one waits for next time
+		if (cfg.seenTips.contains(id) || System.currentTimeMillis() - lastShown < 20000) return;
 		cfg.seenTips.add(id);
 		cfg.save();
 		lastShown = System.currentTimeMillis();

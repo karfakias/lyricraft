@@ -143,6 +143,8 @@ public final class CinematicShots {
 		if (pickShot == null) return; // nowhere to put the camera: stay in your own view
 		boolean first = shot == null;
 		shot = pickShot;
+		var mod = dev.lyricraft.LyricraftClient.get();
+		if (mod != null) dev.lyricraft.hud.Tips.cinematicShot(mc, mod.config, mod.cinematicKey());
 		if (first) dist = 0f; // whip out from your own view; between shots it's a straight cut
 		else dist = Math.min(shot.dist(), (float) room(mc.level, mc.player, eye, back(mc.player.getYRot() + shot.yaw(), shot.pitch()), shot.dist()));
 		startNanos = System.nanoTime() - (first ? 0L : 400_000_000L); // straight cuts start already eased in
