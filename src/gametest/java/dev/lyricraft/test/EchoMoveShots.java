@@ -65,11 +65,13 @@ public final class EchoMoveShots implements FabricClientGameTest {
 
 			// 8 blocks a second straight ahead (about boat speed), shots on the way
 			int shot = 0;
+			// blocks a tick: 0.4 is a boat, 1.75 an elytra with fireworks (LYRICRAFT_ECHOMOVE_SPEED)
+			double step = Double.parseDouble(System.getenv().getOrDefault("LYRICRAFT_ECHOMOVE_SPEED", "0.4"));
 			for (int t = 0; t < 160; t++) {
 				ctx.runOnClient(mc -> {
 					var pl = mc.player;
 					pl.setDeltaMovement(0, 0, 0);
-					pl.setPos(pl.getX(), pl.getY(), pl.getZ() - 0.4);
+					pl.setPos(pl.getX(), pl.getY(), pl.getZ() - step);
 				});
 				ctx.waitTicks(1);
 				if (t >= 40 && t % 10 == 0) ctx.takeScreenshot("echo-moving-" + (++shot));
