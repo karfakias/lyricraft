@@ -73,6 +73,29 @@ public final class ShowcaseShots implements FabricClientGameTest {
 				ctx.waitTicks(40);
 			}
 
+			if (mode.equals("pause")) {
+				// pausing in the Edit style: everything has to go, nothing left floating (shader packs showed panels)
+				go(ctx, world, Biomes.MEADOW, -2f);
+				server.runCommand("time set 11000");
+				ctx.runOnClient(mc -> {
+					cfg.style = Config.Style.EDIT;
+					cfg.editCinematic = Config.Cinematic.OFF;
+					// low frame rate, like shaders on a normal PC: that's when the faded words got stuck
+					mc.options.framerateLimit().set(20);
+				});
+				String[] song = {"Believer", "Imagine Dragons"};
+				start(ctx, mod, song, lyrics);
+				play(ctx, mod, song, lyrics, indexOf(lyrics, "Hold on"), 70);
+				ctx.takeScreenshot(tag + "pause-0-playing");
+				long at = lyrics.lines.get(indexOf(lyrics, "Hold on")).startMs() + 3500;
+				ctx.runOnClient(mc -> mod.showDemo(new MediaSnapshot("Spotify.exe", song[0], song[1], "Demo", at,
+						GalleryShots.DURATION, false, System.nanoTime()), lyrics));
+				for (int t : new int[]{10, 30, 40, 80}) {
+					ctx.waitTicks(t);
+					ctx.takeScreenshot(tag + "pause-after-" + t);
+				}
+				return;
+			}
 			if (mode.equals("elytra")) {
 				elytra(ctx, world, mod, cfg, lyrics, tag);
 				return;

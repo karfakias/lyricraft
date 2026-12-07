@@ -176,7 +176,7 @@ public final class PlaybackTracker {
 	/** Current smooth position in ms. */
 	public long positionMs() {
 		MediaSnapshot d = demo;
-		if (d != null) return d.positionMs() + (System.nanoTime() - demoStartNanos) / 1_000_000;
+		if (d != null) return d.positionMs() + (d.playing() ? (System.nanoTime() - demoStartNanos) / 1_000_000 : 0);
 		long pos = estimatedRawPositionMs();
 		MediaSnapshot s = latest;
 		if (s != null && s.durationMs() > 0) pos = Math.min(pos, s.durationMs());
@@ -191,7 +191,7 @@ public final class PlaybackTracker {
 	}
 
 	public boolean isPlaying() {
-		if (demo != null) return true;
+		if (demo != null) return demo.playing();
 		return playing;
 	}
 }

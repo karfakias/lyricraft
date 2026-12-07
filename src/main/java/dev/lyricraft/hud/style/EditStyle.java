@@ -137,6 +137,13 @@ public final class EditStyle implements LyricStyle {
 	private String songKey = "";
 	private boolean introShown;
 	private float vis;
+	/** When the style last ran: paused or switched off, the HUD stops calling it, and the world words must go too. */
+	private long lastRender;
+	/**
+	 * Fainter than this isn't drawn at all. Minecraft throws away nearly invisible pixels anyway,
+	 * but shader packs don't: they drew the faded words as big solid panels in the word's colour.
+	 */
+	private static final float MIN_ALPHA = 0.1f;
 	private int flashColor = 0xFFFFFF;
 	private boolean sceneOn = true;
 	/** Last time each keyword went off (so a chorus full of "love" doesn't spam), and weather that's still going. */
@@ -164,6 +171,7 @@ public final class EditStyle implements LyricStyle {
 		Minecraft mc = Minecraft.getInstance();
 		Projector p = f.proj();
 		vis = f.vis();
+		lastRender = System.nanoTime();
 		if (!p.valid() || mc.level == null) return;
 		float dt = Math.min(f.dt(), 0.1f);
 		clock += dt;
@@ -856,7 +864,9 @@ public final class EditStyle implements LyricStyle {
 	public static void renderWorld(LevelRenderContext ctx) {
 		EditStyle s = instance;
 		Minecraft mc = Minecraft.getInstance();
-		if (s == null || s.lines.isEmpty() || mc.level == null || s.vis < 0.02f) return;
+		if (s == null || s.lines.isEmpty() || mc.level == null || s.vis < MIN_ALPHA) return;
+		// paused (the lyrics faded out, so the style isn't running): nothing left floating in the world
+		if (System.nanoTime() - s.lastRender > 200_000_000L) return;
 		if (dev.lyricraft.LyricraftClient.get() == null || dev.lyricraft.LyricraftClient.get().config.style != dev.lyricraft.Config.Style.EDIT) return;
 		s.submit(ctx, mc);
 	}
@@ -872,7 +882,7 @@ public final class EditStyle implements LyricStyle {
 			int glowCol = lineColor(l);
 			float fade = l.diedAt < 0 ? 1f : 1f - Math.clamp((clock - l.diedAt) / FADE_S, 0f, 1f);
 			float a = fade * vis;
-			if (a < 0.02f) continue;
+			if (a < MIN_ALPHA) continue;
 			pose.pushPose();
 			pose.translate(l.anchor.x - cam.x, l.anchor.y - cam.y, l.anchor.z - cam.z);
 			if (l.drop && clock - l.born < 1.4f) beam(out, pose, l, glowCol, (1f - (clock - l.born) / 1.4f) * vis);
@@ -907,6 +917,7 @@ public final class EditStyle implements LyricStyle {
 				Entry e = entry(l.words[i], age, l.chorus);
 				float slam = e.scale;
 				float wa = a * e.alpha;
+				if (wa < MIN_ALPHA) continue;
 				float cx = l.wordX[i], cy = l.wordY[i] + e.dy;
 				boolean newest = current && (i == l.words.length - 1 || l.landedAt[i + 1] < 0);
 
@@ -919,6 +930,7 @@ public final class EditStyle implements LyricStyle {
 				// chorus: echo copies of the word, a bit bigger and fainter, pulsing (the classic repeat-text look)
 				if (l.chorus && current && e.text.equals(l.words[i]) && (l.art == null || l.art[i] == null)) {
 					for (int c = 1; c <= 2; c++) {
+						if (wa * (c == 1 ? 0.22f : 0.1f) < MIN_ALPHA * 0.5f && Compat.shaders()) continue; // see MIN_ALPHA
 						float es = slam * (1f + c * 0.11f + 0.03f * (float) Math.sin(clock * 7f + c));
 						pose.pushPose();
 						pose.translate(cx, cy, DEPTH + 0.05f * c);
