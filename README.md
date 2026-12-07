@@ -23,7 +23,7 @@ Press **N** in game to open the settings. If you have Mod Menu installed, it's a
 Switch with **K**.
 
 - **Classic** (the default): a scrolling lyric sheet above the hotbar. The current line fills in as it's sung.
-- **Echoes** (our favourite, give it a try): each new line appears around where you're looking and stays there in the world. Walk around during a song and you leave a trail of lyrics behind you. When you sprint, ride, fly or glide, the line travels a few blocks ahead of you instead, so you can still read it.
+- **Echoes** (our favourite, give it a try): each new line appears around where you're looking and stays there in the world. Walk around during a song and you leave a trail of lyrics behind you. When you sprint, ride or fly (elytra and fireworks too), each line goes far enough ahead that you reach it about when it's sung, and stays there, bigger the further out it is so you can read it as you come in.
 - **Edit**: turns the song into a Minecraft lyric edit, in the world itself. More on it below.
 - **Sky Writing**: huge lyrics in the sky that drift towards wherever you're looking. In caves, buildings, the Nether and the End it falls back to Classic so you can still read them.
 - **Orbit**: the words circle around you and pop as they're sung.
@@ -44,7 +44,7 @@ Made from going through a lot of the big Minecraft lyric edits on TikTok and Ree
 - It looks around for things you built (planks, glass, bricks, concrete...). Fly near your base and the camera circles it with you in the shot, and the lyrics land on its walls. You don't have to set anything up.
 - The camera zoom-punches on the beat, the first chorus is the big drop, and each song ends on a little credits card.
 
-If it's too much, there's **Edit: cinematic** (Off, Calm or Full) and **Edit: camera moves** in the Style tab. Calm only films you standing still on the chorus.
+If it's too much, press **G** to switch the cinematic camera (Off, Calm, Full), or use **Edit: cinematic** and **Edit: camera moves** in the Style tab. Calm only films you standing still on the chorus.
 
 New players get a few tips at the top right the first time (like Minecraft's own), so they find the Edit style.
 
