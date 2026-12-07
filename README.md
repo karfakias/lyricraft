@@ -96,6 +96,7 @@ There's also an optional extra lyrics source, NetEase Cloud Music, in the Sync t
 | V | Vibe off / subtle / full |
 | H | Next overlay |
 | [ / ] | Lyrics earlier / later |
+| G | Edit style cinematic: off / calm / full |
 
 You can rebind all of these in Options → Controls → Key Binds → Lyricraft.
 
