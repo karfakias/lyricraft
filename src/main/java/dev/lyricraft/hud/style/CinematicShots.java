@@ -173,6 +173,9 @@ public final class CinematicShots {
 		shot = null;
 	}
 
+	/** Set while a caller (toasts) should see the real F1 state instead of "hidden for the shot". */
+	public static boolean realHud;
+
 	/** True while the view is actually on an angle (the hand isn't drawn then). */
 	public static boolean onAngle() {
 		Minecraft mc = Minecraft.getInstance();

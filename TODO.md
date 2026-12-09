@@ -3,6 +3,7 @@
 - [x] Fix Echoes when moving and flying with an elytra and fireworks (1.3.1)
 - [x] Edit style: when pausing, big glowing cyan panels float around in the world (seen with shaders). Find what's drawing them and fix it (1.3.1)
 - [x] Cinematic key: work out when the cinematic popup should show up, give it a standard keybind, and make it changeable both in the Lyricraft menu and in Minecraft's Controls settings (1.3.1, G)
+- [x] Hide minimaps (Xaero's, JourneyMap, VoxelMap and other HUD mods that hide on F1) during cinematic shots. Tested with Xaero's + JourneyMap; VoxelMap crashes the test harness itself, but its code uses the same check
 
 ## Still to check
 

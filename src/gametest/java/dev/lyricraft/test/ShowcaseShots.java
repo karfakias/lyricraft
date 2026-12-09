@@ -96,6 +96,49 @@ public final class ShowcaseShots implements FabricClientGameTest {
 				}
 				return;
 			}
+			if (mode.equals("minimap")) {
+				// minimap mods (Xaero's, JourneyMap, VoxelMap, added with fabric.addMods) go away on a cinematic shot
+				go(ctx, world, Biomes.MEADOW, 0f);
+				server.runCommand("time set 6000");
+				ctx.runOnClient(mc -> {
+					cfg.editCinematic = Config.Cinematic.OFF;
+					cfg.showNowPlaying = false;
+					mc.player.getAbilities().flying = true;
+				});
+				String[] song = {"Believer", "Imagine Dragons"};
+				start(ctx, mod, song, lyrics);
+				play(ctx, mod, song, lyrics, 2, 40);
+				ctx.takeScreenshot(tag + "minimap-0-cinematic-off");
+				ctx.runOnClient(mc -> cfg.editCinematic = Config.Cinematic.FULL);
+				double[] p0 = ctx.computeOnClient(mc -> new double[]{mc.player.getX(), mc.player.getY() + 12, mc.player.getZ()});
+				for (int t = 0; t < 300; t++) {
+					int tt0 = t;
+					ctx.runOnClient(mc -> {
+						var pl = mc.player;
+						// really fly (a teleport every tick reads as standing still), 9 blocks a second north
+						if (tt0 == 0) pl.setPos(p0[0], p0[1], p0[2]);
+						pl.setDeltaMovement(0, 0, -0.45);
+						pl.setYRot(180f);
+						pl.yRotO = 180f;
+						pl.setXRot(8f);
+						pl.xRotO = 8f;
+					});
+					// a toast mid-shot: toasts (our tips, the G popup) must stay while the minimaps go
+					if (t == 100) ctx.runOnClient(mc -> net.minecraft.client.gui.components.toasts.SystemToast.add(mc.gui.toastManager(),
+							net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+							net.minecraft.network.chat.Component.literal("Toast during a shot"), net.minecraft.network.chat.Component.literal("still visible")));
+					ctx.waitTicks(1);
+					if (t % 20 == 10) {
+						boolean[] s = ctx.computeOnClient(mc -> new boolean[]{dev.lyricraft.hud.style.CinematicShots.onAngle(), mc.gui.hud.isHidden()});
+						int tt = t;
+						ctx.runOnClient(mc -> System.out.println("[minimap-test] t=" + tt + " angle=" + s[0] + " hidden=" + s[1]
+								+ " screen=" + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName())
+								+ " pos=" + mod.tracker.positionMs() + " playing=" + mod.tracker.isPlaying() + " lyrics=" + (mod.lyrics() != null)));
+						ctx.takeScreenshot(tag + "minimap-" + String.format("%02d", t / 20 + 1) + (s[0] ? "-angle" : "-normal") + (s[1] ? "-hidden" : "-shown"));
+					}
+				}
+				return;
+			}
 			if (mode.equals("elytra")) {
 				elytra(ctx, world, mod, cfg, lyrics, tag);
 				return;

@@ -9,10 +9,12 @@
 		"CameraShakeMixin",
 		"EntityRendererMixin",
 		"HideHandMixin",
+		"HudHiddenMixin",
 		"IrisHandMixin",
 		"PlayerTabOverlayMixin",
 		"SceneRainMixin",
-		"SkySceneMixin"
+		"SkySceneMixin",
+		"ToastKeepMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
