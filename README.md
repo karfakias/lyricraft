@@ -20,7 +20,7 @@ Press **N** in game to open the settings. If you have Mod Menu installed, it's a
 
 ## Lyric styles
 
-Switch with **K**.
+Switch with **K**, or jump straight to the Edit style and back with **I**.
 
 - **Classic** (the default): a scrolling lyric sheet above the hotbar. The current line fills in as it's sung.
 - **Echoes** (our favourite, give it a try): each new line appears around where you're looking and stays there in the world. Walk around during a song and you leave a trail of lyrics behind you. When you sprint, ride or fly (elytra and fireworks too), each line goes far enough ahead that you reach it about when it's sung, and stays there, bigger the further out it is so you can read it as you come in.
@@ -45,7 +45,7 @@ Made from going through a lot of the big Minecraft lyric edits on TikTok and Ree
 - The camera zoom-punches on the beat, the first chorus is the big drop, and each song ends on a little credits card.
 - Shots are clean: no hotbar, crosshair or hand, and minimaps (Xaero's, JourneyMap, VoxelMap) and other HUD mods that hide on F1 step aside too. Chat, toasts and the lyrics stay. While a song plays, boss bars (Ender Dragon, Wither, raids) and the scoreboard step aside too.
 
-If it's too much, press **G** to switch the cinematic camera (Off, Calm, Full), or use **Edit: cinematic** and **Edit: camera moves** in the Style tab. Calm only films you standing still on the chorus.
+If it's too much, press **G** to turn the cinematic shots off (and on again), or use **Edit: cinematic shots** and **Edit: camera moves** in the Style tab.
 
 New players get a few tips at the top right the first time (like Minecraft's own), so they find the Edit style.
 
@@ -94,10 +94,11 @@ There's also an optional extra lyrics source, NetEase Cloud Music, in the Sync t
 | N | Open the settings |
 | J | Lyrics on/off |
 | K | Next lyric style |
+| I | Edit style on / off |
 | V | Vibe off / subtle / full |
 | H | Next overlay |
 | [ / ] | Lyrics earlier / later |
-| G | Edit style cinematic: off / calm / full |
+| G | Edit style cinematic shots on / off |
 
 You can rebind all of these in Options → Controls → Key Binds → Lyricraft.
 
