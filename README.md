@@ -43,6 +43,7 @@ Made from going through a lot of the big Minecraft lyric edits on TikTok and Ree
 - On the move it keeps filming: running, riding, flying, or gliding with an elytra. Chase cam, side tracking, a shot from in front, a drone, and fly-bys where the camera waits ahead and you rocket past it. At elytra speed the line rides along ahead of you so you can read it, and gets left behind in mid-air when the next one comes. Attack, use something or open a menu and you're straight back in your own view.
 - It looks around for things you built (planks, glass, bricks, concrete...). Fly near your base and the camera circles it with you in the shot, and the lyrics land on its walls. You don't have to set anything up.
 - The camera zoom-punches on the beat, the first chorus is the big drop, and each song ends on a little credits card.
+- Shots are clean: no hotbar, crosshair or hand, and minimaps (Xaero's, JourneyMap, VoxelMap) and other HUD mods that hide on F1 step aside too. Chat, toasts and the lyrics stay.
 
 If it's too much, press **G** to switch the cinematic camera (Off, Calm, Full), or use **Edit: cinematic** and **Edit: camera moves** in the Style tab. Calm only films you standing still on the chorus.
 
