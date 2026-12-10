@@ -139,6 +139,30 @@ public final class ShowcaseShots implements FabricClientGameTest {
 				}
 				return;
 			}
+			if (mode.equals("bossbar")) {
+				// Edit style hides boss bars (dragon, wither, raids) and the scoreboard while a song plays
+				go(ctx, world, Biomes.MEADOW, 0f);
+				server.runCommand("time set 6000");
+				server.runCommand("bossbar add lyricraft:test \"Ender Dragon\"");
+				server.runCommand("bossbar set lyricraft:test players @a");
+				server.runCommand("scoreboard objectives add kills dummy \"Kills\"");
+				server.runCommand("scoreboard objectives setdisplay sidebar kills");
+				server.runCommand("scoreboard players set @a kills 7");
+				ctx.runOnClient(mc -> {
+					cfg.editCinematic = Config.Cinematic.OFF;
+					cfg.showNowPlaying = false;
+					cfg.style = Config.Style.ECHOES;
+				});
+				String[] song = {"Believer", "Imagine Dragons"};
+				start(ctx, mod, song, lyrics);
+				play(ctx, mod, song, lyrics, 2, 40);
+				ctx.takeScreenshot(tag + "bossbar-0-echoes");
+				ctx.runOnClient(mc -> cfg.style = Config.Style.EDIT);
+				play(ctx, mod, song, lyrics, 3, 40);
+				ctx.runOnClient(mc -> System.out.println("[bossbar-test] editPlaying=" + mod.editPlaying()));
+				ctx.takeScreenshot(tag + "bossbar-1-edit");
+				return;
+			}
 			if (mode.equals("elytra")) {
 				elytra(ctx, world, mod, cfg, lyrics, tag);
 				return;

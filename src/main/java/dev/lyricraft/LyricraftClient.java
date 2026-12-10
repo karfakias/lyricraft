@@ -101,6 +101,12 @@ public final class LyricraftClient implements ClientModInitializer {
 				if (!dev.lyricraft.hud.style.CinematicShots.onAngle()) vanilla.extractRenderState(g, delta);
 			});
 		}
+		// Edit style: no boss bars (dragon, wither, raids) or scoreboard over the edit while a song plays
+		for (Identifier id : new Identifier[]{VanillaHudElements.BOSS_BAR, VanillaHudElements.SCOREBOARD}) {
+			HudElementRegistry.replaceElement(id, vanilla -> (g, delta) -> {
+				if (!editPlaying() && !dev.lyricraft.hud.style.CinematicShots.onAngle()) vanilla.extractRenderState(g, delta);
+			});
+		}
 		// the Edit style draws its lyrics in the world itself
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS
 				.register(dev.lyricraft.hud.style.EditStyle::renderWorld);
@@ -249,6 +255,11 @@ public final class LyricraftClient implements ClientModInitializer {
 	}
 
 	/** Lyrics for the current track, or {@code null} while they are still loading. */
+	/** Edit style on and a song with lyrics playing. */
+	public boolean editPlaying() {
+		return config.enabled && config.style == Config.Style.EDIT && tracker.isPlaying() && lyrics() != null;
+	}
+
 	public Lyrics lyrics() {
 		MediaSnapshot now = tracker.current();
 		if (now == null || !now.trackKey().equals(lyricsFor)) return null;
