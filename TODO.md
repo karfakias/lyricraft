@@ -3,6 +3,7 @@
 - [x] Fix Echoes when moving and flying with an elytra and fireworks (1.3.1)
 - [x] Edit style: when pausing, big glowing cyan panels float around in the world (seen with shaders). Find what's drawing them and fix it (1.3.1)
 - [x] Cinematic key: work out when the cinematic popup should show up, give it a standard keybind, and make it changeable both in the Lyricraft menu and in Minecraft's Controls settings (1.3.1, G)
+- [x] Edit style tip waits for the chorus; new I key straight to the Edit style and back; cinematic is just on / off (no Calm)
 - [x] Edit style hides boss bars and the scoreboard while a song plays
 - [x] Tips only count as seen once they were really on screen (renamed so everyone gets them once more)
 - [x] Hide minimaps (Xaero's, JourneyMap, VoxelMap and other HUD mods that hide on F1) during cinematic shots. Tested with Xaero's + JourneyMap; VoxelMap crashes the test harness itself, but its code uses the same check

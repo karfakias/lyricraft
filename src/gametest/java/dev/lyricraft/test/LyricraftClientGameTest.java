@@ -34,8 +34,11 @@ public final class LyricraftClientGameTest implements FabricClientGameTest {
 			check(fresh.cinematic() == Config.Cinematic.FULL, "cinematic is Full by default");
 			fresh.editAngles = false;
 			check(fresh.cinematic() == Config.Cinematic.OFF, "angles switched off before stays off");
-			fresh.editCinematic = Config.Cinematic.CALM;
-			check(fresh.cinematic() == Config.Cinematic.CALM, "the cinematic choice wins once it's picked");
+			fresh.editCinematic = Config.Cinematic.FULL;
+			check(fresh.cinematic() == Config.Cinematic.FULL, "the cinematic choice wins once it's picked");
+			// an old config saved with "CALM" (gone now) reads as on
+			Config old = new com.google.gson.Gson().fromJson("{\"editCinematic\":\"CALM\",\"editAngles\":true}", Config.class);
+			check(old.cinematic() == Config.Cinematic.FULL, "an old Calm setting reads as on");
 		}
 
 		// ---------------------------------------------------------- popular songs list matches real Spotify titles
@@ -176,7 +179,7 @@ public final class LyricraftClientGameTest implements FabricClientGameTest {
 					key.setKey(key.getDefaultKey());
 					net.minecraft.client.KeyMapping.resetMapping();
 				});
-				// pressing it in game cycles off / calm / full
+				// pressing it in game turns the shots on and off
 				ctx.setScreen(() -> null);
 				ctx.runOnClient(mc -> cfg.editCinematic = Config.Cinematic.FULL);
 				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
@@ -185,13 +188,21 @@ public final class LyricraftClientGameTest implements FabricClientGameTest {
 				ctx.takeScreenshot("lyricraft-05c-cinematic-key-toast");
 				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
 				ctx.waitTicks(3);
-				check(ctx.computeOnClient(mc -> cfg.cinematic()) == Config.Cinematic.CALM, "then Off -> Calm");
+				check(ctx.computeOnClient(mc -> cfg.cinematic()) == Config.Cinematic.FULL, "then Off -> on");
+				// the Edit key goes straight to the Edit style and back to the style you had
+				ctx.runOnClient(mc -> cfg.style = Config.Style.ECHOES);
+				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_I);
+				ctx.waitTicks(3);
+				check(ctx.computeOnClient(mc -> cfg.style) == Config.Style.EDIT, "the Edit key turns the Edit style on");
+				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_I);
+				ctx.waitTicks(3);
+				check(ctx.computeOnClient(mc -> cfg.style) == Config.Style.ECHOES, "and back to the style you had");
 				ctx.runOnClient(mc -> cfg.editCinematic = Config.Cinematic.FULL);
 				// how the tip looks (tips themselves stay off in tests)
 				ctx.runOnClient(mc -> mc.gui.toastManager().addToast(new net.minecraft.client.gui.components.toasts.TutorialToast(mc.font,
 						net.minecraft.client.gui.components.toasts.TutorialToast.Icons.MOVEMENT_KEYS,
 						net.minecraft.network.chat.Component.literal("Cinematic shot"),
-						net.minecraft.network.chat.Component.literal("Press G: off, calm or full"), false, 9000)));
+						net.minecraft.network.chat.Component.literal("Press G to turn the shots off"), false, 9000)));
 				ctx.waitTicks(30);
 				ctx.takeScreenshot("lyricraft-05d-cinematic-tip");
 				ctx.setScreen(() -> new LyricraftScreen(LyricraftClient.get(), null));

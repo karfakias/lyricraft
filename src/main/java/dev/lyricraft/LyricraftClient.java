@@ -45,9 +45,11 @@ public final class LyricraftClient implements ClientModInitializer {
 	private volatile String toast;
 	private volatile long toastUntilNanos;
 
-	private KeyMapping toggleKey, styleKey, vibeKey, overlayKey, menuKey, earlierKey, laterKey, moveKey, cinematicKey;
+	private KeyMapping toggleKey, styleKey, vibeKey, overlayKey, menuKey, earlierKey, laterKey, moveKey, cinematicKey, editKey;
+	/** The style to go back to when the Edit key turns the Edit style off. */
+	private Config.Style beforeEdit = Config.Style.ECHOES;
 
-	/** The key that switches the Edit style's cinematic camera (off / calm / full). */
+	/** The key that turns the Edit style's cinematic shots on and off. */
 	public KeyMapping cinematicKey() {
 		return cinematicKey;
 	}
@@ -75,13 +77,16 @@ public final class LyricraftClient implements ClientModInitializer {
 		laterKey = register("key.lyricraft.offset_up", InputConstants.KEY_RBRACKET, category);
 		moveKey = register("key.lyricraft.cycle_position", InputConstants.UNKNOWN.getValue(), category);
 		cinematicKey = register("key.lyricraft.cinematic", InputConstants.KEY_G, category);
+		// straight to the Edit style and back (I is free in vanilla and the big mods; K is Iris' shader toggle)
+		editKey = register("key.lyricraft.edit", InputConstants.KEY_I, category);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			handleKeys();
 			online.tick(client);
 			tracker.setAutoSync(config.autoSync);
 			MediaSnapshot now = tracker.current();
-			dev.lyricraft.hud.Tips.tick(client, config, now != null && tracker.isPlaying() && lyrics() != null, styleKey, menuKey);
+			dev.lyricraft.hud.Tips.tick(client, config, now != null && tracker.isPlaying() ? lyrics() : null,
+					tracker.positionMs() - currentOffsetMs(), editKey, menuKey);
 			vibe.tick(client, config, now, lyrics(), tracker.positionMs() - currentOffsetMs(),
 					config.enabled && tracker.isPlaying());
 		});
@@ -151,15 +156,22 @@ public final class LyricraftClient implements ClientModInitializer {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new LyricraftScreen(this, null));
 		}
 		while (cinematicKey.consumeClick()) {
-			Config.Cinematic[] all = Config.Cinematic.values();
-			config.editCinematic = all[(config.cinematic().ordinal() + 1) % all.length];
-			config.editAngles = config.editCinematic != Config.Cinematic.OFF;
+			boolean on = config.cinematic() == Config.Cinematic.OFF;
+			config.editCinematic = on ? Config.Cinematic.FULL : Config.Cinematic.OFF;
+			config.editAngles = on;
 			config.save();
-			showToast("Cinematic: " + switch (config.editCinematic) {
-				case OFF -> "Off";
-				case CALM -> "Calm";
-				case FULL -> "Full";
-			} + (config.style == Config.Style.EDIT ? "" : " (Edit style)"));
+			showToast("Cinematic shots: " + (on ? "on" : "off") + (config.style == Config.Style.EDIT ? "" : " (Edit style)"));
+		}
+		while (editKey.consumeClick()) {
+			if (config.style != Config.Style.EDIT) {
+				beforeEdit = config.style;
+				config.style = Config.Style.EDIT;
+			} else {
+				config.style = beforeEdit != Config.Style.EDIT ? beforeEdit : Config.Style.ECHOES;
+			}
+			config.enabled = true;
+			config.save();
+			showToast("Style: " + styleName(config.style));
 		}
 		while (toggleKey.consumeClick()) {
 			config.enabled = !config.enabled;

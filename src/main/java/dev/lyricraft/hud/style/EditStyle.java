@@ -1254,7 +1254,7 @@ public final class EditStyle implements LyricStyle {
 
 	// ------------------------------------------------------------------ helpers
 
-	private static boolean[] findChorus(Lyrics lyrics) {
+	public static boolean[] findChorus(Lyrics lyrics) {
 		if (lyrics == null) return new boolean[0];
 		int n = lyrics.lines.size();
 		String[] keys = new String[n];

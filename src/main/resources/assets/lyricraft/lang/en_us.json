@@ -8,5 +8,6 @@
   "key.lyricraft.offset_down": "Lyrics earlier (-100 ms)",
   "key.lyricraft.cycle_position": "Move lyrics",
   "key.lyricraft.menu": "Open Lyricraft menu",
-  "key.lyricraft.cinematic": "Edit style: cinematic (off / calm / full)"
+  "key.lyricraft.cinematic": "Edit style: cinematic shots on / off",
+  "key.lyricraft.edit": "Edit style on / off"
 }

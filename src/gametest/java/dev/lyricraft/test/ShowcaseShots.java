@@ -139,6 +139,42 @@ public final class ShowcaseShots implements FabricClientGameTest {
 				}
 				return;
 			}
+			if (mode.equals("tip")) {
+				// the Edit style tip waits for the chorus
+				go(ctx, world, Biomes.MEADOW, 0f);
+				server.runCommand("time set 6000");
+				ctx.runOnClient(mc -> {
+					cfg.style = Config.Style.ECHOES;
+					cfg.showNowPlaying = false;
+					cfg.seenTips.clear();
+					dev.lyricraft.hud.Tips.TESTING = false;
+				});
+				boolean[] ch = dev.lyricraft.hud.style.EditStyle.findChorus(lyrics);
+				int first = -1;
+				for (int i = 0; i < ch.length; i++) if (ch[i]) { first = i; break; }
+				long chorusAt = lyrics.lines.get(first).startMs();
+				System.out.println("[tip-test] first chorus line " + first + " at " + chorusAt + ": " + lyrics.lines.get(first).text());
+				String[] song = {"Believer", "Imagine Dragons"};
+				CoverArt.showDemo(track(song, 0, GalleryShots.DURATION).trackKey(), GalleryShots.cover());
+				ctx.runOnClient(mc -> mod.showDemo(track(song, Math.max(0, chorusAt - 9000), GalleryShots.DURATION), lyrics));
+				boolean shot = false;
+				for (int t = 0; t < 400; t++) {
+					ctx.waitTicks(1);
+					boolean seen = ctx.computeOnClient(mc -> mc.gui.toastManager().getToast(net.minecraft.client.gui.components.toasts.TutorialToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) != null);
+					if (seen && !shot) {
+						long pos = ctx.computeOnClient(mc -> mod.tracker.positionMs());
+						System.out.println("[tip-test] tip up at t=" + t + " pos=" + pos + " (chorus at " + chorusAt + ")");
+						ctx.waitTicks(15);
+						ctx.takeScreenshot(tag + "tip-chorus");
+						shot = true;
+					}
+				}
+				ctx.runOnClient(mc -> {
+					System.out.println("[tip-test] seenTips=" + cfg.seenTips);
+					dev.lyricraft.hud.Tips.TESTING = true;
+				});
+				return;
+			}
 			if (mode.equals("bossbar")) {
 				// Edit style hides boss bars (dragon, wither, raids) and the scoreboard while a song plays
 				go(ctx, world, Biomes.MEADOW, 0f);

@@ -22,7 +22,8 @@ public final class Config {
 	public enum Vibe { OFF, SUBTLE, FULL }
 
 	/** Edit style camera angles: none, only on the chorus, or a cut on every line and every chorus word. */
-	public enum Cinematic { OFF, CALM, FULL }
+	/** Cinematic shots in the Edit style: on or off (an old "CALM" in a saved config reads as on). */
+	public enum Cinematic { OFF, FULL }
 
 	/** Decorative overlay. */
 	public enum Overlay { NONE, VINYL, CASSETTE, VHS, SYNTHWAVE, VISUALIZER, RAIN, STARS, OSCILLOSCOPE, CONFETTI }

@@ -15,44 +15,55 @@ import net.minecraft.network.chat.Component;
 public final class Tips {
 	private Tips() {}
 
-	private static final boolean TESTING = FabricLoader.getInstance().isModLoaded("lyricraft-gametest");
+	/** Off in the automated tests (one test turns them back on to check the timing). */
+	public static boolean TESTING = FabricLoader.getInstance().isModLoaded("lyricraft-gametest");
 	private static long lastShown;
 	private static long playingSince = -1;
 	private static final java.util.Set<String> triedThisSession = new java.util.HashSet<>();
 
-	/** Called every client tick. */
-	public static void tick(Minecraft mc, Config cfg, boolean playing, KeyMapping styleKey, KeyMapping menuKey) {
-		if (TESTING || mc.player == null || mc.gui.screen() != null || !cfg.enabled) {
+	private static dev.lyricraft.lyrics.Lyrics chorusFor;
+	private static boolean[] chorus = new boolean[0];
+
+	/**
+	 * Called every client tick. The Edit style tip waits for the moment the song would make a
+	 * good edit: the chorus kicking in (found the same way the Edit style finds it).
+	 *
+	 * @param lyrics the playing song's lyrics, or null when nothing is playing
+	 */
+	public static void tick(Minecraft mc, Config cfg, dev.lyricraft.lyrics.Lyrics lyrics, long posMs, KeyMapping editKey, KeyMapping menuKey) {
+		if (TESTING || mc.player == null || mc.gui.screen() != null || !cfg.enabled
+				|| lyrics == null || lyrics.lines.isEmpty() || cfg.style == Config.Style.EDIT) {
 			playingSince = -1;
 			return;
 		}
 		long now = System.currentTimeMillis();
-		if (!playing) {
-			playingSince = -1;
-			return;
-		}
 		if (playingSince < 0) playingSince = now;
-		// let the song settle in first, and keep them apart
 		if (now - playingSince < 6000 || now - lastShown < 25000) return;
-
-		if (cfg.style != Config.Style.EDIT) {
-			show(mc, cfg, "edit_style_2", TutorialToast.Icons.MOUSE, "New: Edit style",
-					"Press " + key(styleKey) + " to turn songs into a Minecraft edit");
+		if (lyrics != chorusFor) {
+			chorusFor = lyrics;
+			chorus = dev.lyricraft.hud.style.EditStyle.findChorus(lyrics);
 		}
+		int i = lyrics.activeIndex(posMs);
+		// right as a chorus line starts (the first second of it), not halfway through
+		if (i < 0 || i >= chorus.length || !chorus[i] || posMs - lyrics.lines.get(i).startMs() > 1000) return;
+		String how = editKey.isUnbound()
+				? "Pick Edit style in the menu" + (menuKey.isUnbound() ? "" : " (" + key(menuKey) + ")")
+				: "Press " + key(editKey) + ": film this chorus as an edit";
+		show(mc, cfg, "edit_style_3", TutorialToast.Icons.MOUSE, "Edit moment!", how);
 	}
 
 	/** The first time the camera cuts to a cinematic shot: what it is and how to control it. */
 	public static void cinematicShot(Minecraft mc, Config cfg, KeyMapping cinematicKey) {
 		if (TESTING) return;
-		show(mc, cfg, "edit_cinematic_2", TutorialToast.Icons.MOVEMENT_KEYS, "Cinematic shot",
-				"Press " + key(cinematicKey) + ": off, calm or full");
+		show(mc, cfg, "edit_cinematic_3", TutorialToast.Icons.MOVEMENT_KEYS, "Cinematic shot",
+				"Press " + key(cinematicKey) + " to turn the shots off");
 	}
 
 	/** The first time the camera films you on the move. */
 	public static void movingShot(Minecraft mc, Config cfg, KeyMapping cinematicKey) {
 		if (TESTING) return;
-		show(mc, cfg, "edit_moving_2", TutorialToast.Icons.MOVEMENT_KEYS, "Filming you on the move",
-				"Too much? " + key(cinematicKey) + " for calm or off");
+		show(mc, cfg, "edit_moving_3", TutorialToast.Icons.MOVEMENT_KEYS, "Filming you on the move",
+				"Too much? " + key(cinematicKey) + " turns the shots off");
 	}
 
 	private static void show(Minecraft mc, Config cfg, String id, TutorialToast.Icons icon, String title, String text) {

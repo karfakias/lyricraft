@@ -166,21 +166,14 @@ public final class LyricraftScreen extends Screen implements LyricraftUi {
 		toggle(cx0, y, cw, "Edit: camera moves", () -> cfg().editCamera, v -> cfg().editCamera = v,
 				"In the Edit style, the camera zoom-punches and shakes a little on the beat. Turn it off if it makes you dizzy.");
 		y += 22;
-		Config.Cinematic[] cine = Config.Cinematic.values();
-		add(new Widgets.Choice(cx0, y, cw, "Edit: cinematic", () -> switch (cfg().cinematic()) {
-			case OFF -> "Off";
-			case CALM -> "Calm";
-			case FULL -> "Full";
-		}, () -> cfg().cinematic() == Config.Cinematic.OFF ? 0x8A8A96 : 0xFFFFFF, d -> {
-			cfg().editCinematic = cine[Math.floorMod(cfg().cinematic().ordinal() + d, cine.length)];
-			cfg().editAngles = cfg().editCinematic != Config.Cinematic.OFF;
-			cfg().save();
-		}, "In the Edit style, the camera films you: black bars, the words on screen, new angles on the lines. "
-				+ "Full: every line, every chorus word, and while you run, ride, fly or glide. "
-				+ "Calm: only standing still, on the chorus. Attacking, using something or opening a menu always puts you back."));
+		toggle(cx0, y, cw, "Edit: cinematic shots", () -> cfg().cinematic() != Config.Cinematic.OFF, v -> {
+			cfg().editCinematic = v ? Config.Cinematic.FULL : Config.Cinematic.OFF;
+			cfg().editAngles = v;
+		}, "In the Edit style, the camera films you: black bars, the words on screen, new angles on every line and "
+				+ "chorus word, and while you run, ride, fly or glide. Attacking, using something or opening a menu always puts you back.");
 		y += 22;
 		add(new Widgets.KeyBind(cx0, y, cw, "Cinematic key", mod.cinematicKey(),
-				"Switches cinematic off / calm / full while you play. Click, then press a key (Escape: no key). "
+				"Turns the cinematic shots on and off while you play. Click, then press a key (Escape: no key). "
 						+ "It's also in Options > Controls > Key Binds > Lyricraft."));
 		y += 22;
 		toggle(cx0, y, cw, "Edit: sky follows the words", () -> cfg().editScenes, v -> cfg().editScenes = v,
