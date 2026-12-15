@@ -22,15 +22,20 @@ public final class Tips {
 	private static final java.util.Set<String> triedThisSession = new java.util.HashSet<>();
 
 	private static dev.lyricraft.lyrics.Lyrics chorusFor;
+	/** The song the Edit tip last showed for: it comes back on every new song, but only once each. */
+	private static String tippedSong;
 	private static boolean[] chorus = new boolean[0];
 
 	/**
 	 * Called every client tick. The Edit style tip waits for the moment the song would make a
-	 * good edit: the chorus kicking in (found the same way the Edit style finds it).
+	 * good edit: the chorus kicking in (found the same way the Edit style finds it). It shows on
+	 * every song that has one, once per song, as long as you're not in the Edit style already.
 	 *
-	 * @param lyrics the playing song's lyrics, or null when nothing is playing
+	 * @param lyrics  the playing song's lyrics, or null when nothing is playing
+	 * @param songKey which song it is
 	 */
-	public static void tick(Minecraft mc, Config cfg, dev.lyricraft.lyrics.Lyrics lyrics, long posMs, KeyMapping editKey, KeyMapping menuKey) {
+	public static void tick(Minecraft mc, Config cfg, dev.lyricraft.lyrics.Lyrics lyrics, String songKey, long posMs,
+			KeyMapping editKey, KeyMapping menuKey) {
 		if (TESTING || mc.player == null || mc.gui.screen() != null || !cfg.enabled
 				|| lyrics == null || lyrics.lines.isEmpty() || cfg.style == Config.Style.EDIT) {
 			playingSince = -1;
@@ -38,7 +43,7 @@ public final class Tips {
 		}
 		long now = System.currentTimeMillis();
 		if (playingSince < 0) playingSince = now;
-		if (now - playingSince < 6000 || now - lastShown < 25000) return;
+		if (songKey == null || songKey.equals(tippedSong) || now - playingSince < 6000 || now - lastShown < 20000) return;
 		if (lyrics != chorusFor) {
 			chorusFor = lyrics;
 			chorus = dev.lyricraft.hud.style.EditStyle.findChorus(lyrics);
@@ -49,7 +54,10 @@ public final class Tips {
 		String how = editKey.isUnbound()
 				? "Pick Edit style in the menu" + (menuKey.isUnbound() ? "" : " (" + key(menuKey) + ")")
 				: "Press " + key(editKey) + ": film this chorus as an edit";
-		show(mc, cfg, "edit_style_3", TutorialToast.Icons.MOUSE, "Edit moment!", how);
+		tippedSong = songKey;
+		lastShown = now;
+		mc.gui.toastManager().addToast(new TipToast(mc, cfg, null, TutorialToast.Icons.MOUSE,
+				Component.literal("Edit moment!"), Component.literal(how)));
 	}
 
 	/** The first time the camera cuts to a cinematic shot: what it is and how to control it. */
@@ -92,7 +100,7 @@ public final class Tips {
 			super.extractRenderState(g, font, time);
 			long now = System.currentTimeMillis();
 			if (firstDrawn < 0) firstDrawn = now;
-			if (now - firstDrawn > 2000 && !cfg.seenTips.contains(id)) {
+			if (id != null && now - firstDrawn > 2000 && !cfg.seenTips.contains(id)) {
 				cfg.seenTips.add(id);
 				cfg.save();
 			}

@@ -154,20 +154,27 @@ public final class ShowcaseShots implements FabricClientGameTest {
 				for (int i = 0; i < ch.length; i++) if (ch[i]) { first = i; break; }
 				long chorusAt = lyrics.lines.get(first).startMs();
 				System.out.println("[tip-test] first chorus line " + first + " at " + chorusAt + ": " + lyrics.lines.get(first).text());
-				String[] song = {"Believer", "Imagine Dragons"};
-				CoverArt.showDemo(track(song, 0, GalleryShots.DURATION).trackKey(), GalleryShots.cover());
-				ctx.runOnClient(mc -> mod.showDemo(track(song, Math.max(0, chorusAt - 9000), GalleryShots.DURATION), lyrics));
-				boolean shot = false;
-				for (int t = 0; t < 400; t++) {
-					ctx.waitTicks(1);
-					boolean seen = ctx.computeOnClient(mc -> mc.gui.toastManager().getToast(net.minecraft.client.gui.components.toasts.TutorialToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) != null);
-					if (seen && !shot) {
-						long pos = ctx.computeOnClient(mc -> mod.tracker.positionMs());
-						System.out.println("[tip-test] tip up at t=" + t + " pos=" + pos + " (chorus at " + chorusAt + ")");
-						ctx.waitTicks(15);
-						ctx.takeScreenshot(tag + "tip-chorus");
-						shot = true;
+				// once per song: Believer gets it, Believer again doesn't, a new song gets it again
+				String[][] songs = {{"Believer", "Imagine Dragons"}, {"Believer", "Imagine Dragons"}, {"Thunder", "Imagine Dragons"}};
+				for (int n = 0; n < songs.length; n++) {
+					String[] song = songs[n];
+					CoverArt.showDemo(track(song, 0, GalleryShots.DURATION).trackKey(), GalleryShots.cover());
+					ctx.runOnClient(mc -> mod.showDemo(track(song, Math.max(0, chorusAt - 9000), GalleryShots.DURATION), lyrics));
+					boolean shot = false;
+					for (int t = 0; t < 400 && !shot; t++) {
+						ctx.waitTicks(1);
+						if (ctx.computeOnClient(mc -> mc.gui.toastManager().getToast(net.minecraft.client.gui.components.toasts.TutorialToast.class,
+								net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) != null)) {
+							long pos = ctx.computeOnClient(mc -> mod.tracker.positionMs());
+							System.out.println("[tip-test] song " + n + " " + song[0] + ": tip up at pos=" + pos + " (chorus at " + chorusAt + ")");
+							ctx.waitTicks(15);
+							ctx.takeScreenshot(tag + "tip-song" + n);
+							shot = true;
+						}
 					}
+					if (!shot) System.out.println("[tip-test] song " + n + " " + song[0] + ": no tip");
+					// let the toast go away before the next song
+					ctx.waitTicks(220);
 				}
 				ctx.runOnClient(mc -> {
 					System.out.println("[tip-test] seenTips=" + cfg.seenTips);

@@ -86,7 +86,7 @@ public final class LyricraftClient implements ClientModInitializer {
 			tracker.setAutoSync(config.autoSync);
 			MediaSnapshot now = tracker.current();
 			dev.lyricraft.hud.Tips.tick(client, config, now != null && tracker.isPlaying() ? lyrics() : null,
-					tracker.positionMs() - currentOffsetMs(), editKey, menuKey);
+					now != null ? now.trackKey() : null, tracker.positionMs() - currentOffsetMs(), editKey, menuKey);
 			vibe.tick(client, config, now, lyrics(), tracker.positionMs() - currentOffsetMs(),
 					config.enabled && tracker.isPlaying());
 		});
