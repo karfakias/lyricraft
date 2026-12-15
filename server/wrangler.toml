@@ -11,7 +11,16 @@ enabled = false
 name = "HUB"
 class_name = "Hub"
 
+# anonymous usage totals (daily sums only, see src/stats.js)
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
 # Free plan: Durable Objects must use the SQLite backend
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Hub"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Stats"]

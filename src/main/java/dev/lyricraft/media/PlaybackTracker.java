@@ -42,6 +42,7 @@ public final class PlaybackTracker {
 				return;
 			} catch (Exception e) {
 				LyricraftClient.LOG.warn("Lyricraft media reader stopped, restarting: {}", e.toString());
+				dev.lyricraft.online.Stats.count("error_media");
 			}
 			try {
 				Thread.sleep(3000); // reader exited (e.g. PowerShell closed); restart it

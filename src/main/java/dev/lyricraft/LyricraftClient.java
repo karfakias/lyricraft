@@ -86,10 +86,15 @@ public final class LyricraftClient implements ClientModInitializer {
 			MediaSnapshot now = tracker.current();
 			dev.lyricraft.hud.Tips.tick(client, config, now != null && tracker.isPlaying() ? lyrics() : null,
 					now != null ? now.trackKey() : null, tracker.positionMs() - currentOffsetMs(), editKey, menuKey);
+			dev.lyricraft.online.Stats.tick(config, now != null && tracker.isPlaying() && lyrics() != null && !lyrics().lines.isEmpty());
+			statsNotice(client);
 			vibe.tick(client, config, now, lyrics(), tracker.positionMs() - currentOffsetMs(),
 					config.enabled && tracker.isPlaying());
 		});
 
+		// whatever stats added up since the last report go out as the game closes
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING
+				.register(client -> dev.lyricraft.online.Stats.send(config, true));
 		tracker.onTrackChange(this::loadLyrics);
 		tracker.start();
 
@@ -146,6 +151,11 @@ public final class LyricraftClient implements ClientModInitializer {
 		fetcher.fetch(track).thenAccept(result -> {
 			LOG.debug("Lyricraft: now playing '{}' by '{}' ({}), lyrics: {}", track.title(), track.artist(), track.app(), result.kind);
 			if (key.equals(lyricsFor)) lyrics = result;
+			if (result != Lyrics.FAILED) {
+				dev.lyricraft.online.Stats.count("songs_played");
+				dev.lyricraft.online.Stats.count("lyrics_" + result.kind.name().toLowerCase(java.util.Locale.ROOT));
+				if (result.kind == Lyrics.Kind.NOT_FOUND) dev.lyricraft.online.Stats.noLyrics(track.title(), track.artist());
+			}
 		});
 	}
 
@@ -155,6 +165,7 @@ public final class LyricraftClient implements ClientModInitializer {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new LyricraftScreen(this, null));
 		}
 		while (editKey.consumeClick()) {
+			dev.lyricraft.online.Stats.editKey();
 			if (config.style != Config.Style.EDIT) {
 				beforeEdit = config.style;
 				config.style = Config.Style.EDIT;
@@ -244,9 +255,21 @@ public final class LyricraftClient implements ClientModInitializer {
 			return;
 		}
 		int ms = sync.nudge(now.trackKey(), delta);
+		dev.lyricraft.online.Stats.count("nudges");
+		dev.lyricraft.online.Stats.nudged(now.title(), now.artist());
 		int def = sync.defaultOffset();
 		showToast("Lyrics " + (ms > 0 ? "+" : "") + ms + " ms · remembered (default now "
 				+ (def > 0 ? "+" : "") + def + (dev.lyricraft.media.AudioOutput.bluetooth() ? " for Bluetooth)" : ")"));
+	}
+
+	/** Once, the first time you're in a world: what the anonymous stats are and where to turn them off. */
+	private void statsNotice(Minecraft mc) {
+		if (config.statsNoticeShown || mc.player == null || mc.gui.screen() != null || !dev.lyricraft.online.Stats.enabled(config)) return;
+		config.statsNoticeShown = true;
+		config.save();
+		mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+				"[Lyricraft] Sends anonymous stats (no name or id) to help improve it. Turn off in the menu (N) > Online.")
+				.withStyle(net.minecraft.ChatFormatting.GRAY));
 	}
 
 	public void showToast(String message) {

@@ -169,6 +169,7 @@ public final class LyricraftScreen extends Screen implements LyricraftUi {
 		toggle(cx0, y, cw, "Edit: cinematic shots", () -> cfg().cinematic() != Config.Cinematic.OFF, v -> {
 			cfg().editCinematic = v ? Config.Cinematic.FULL : Config.Cinematic.OFF;
 			cfg().editAngles = v;
+			dev.lyricraft.online.Stats.count(v ? "cinematic_on" : "cinematic_off");
 		}, "In the Edit style, the camera films you: black bars, the words on screen, new angles on every line and "
 				+ "chorus word, and while you run, ride, fly or glide. Attacking, using something or opening a menu always puts you back.");
 		y += 22;
@@ -415,12 +416,17 @@ public final class LyricraftScreen extends Screen implements LyricraftUi {
 		y += 22;
 		toggle(cx0, y, cw, "Show other players' Echoes", () -> cfg().showOthersEchoes, v -> cfg().showOthersEchoes = v,
 				"See the Echoes panels of Lyricraft players near you, with their name. They never cover your own.");
+		y += 22;
+		toggle(cx0, y, cw, "Send anonymous stats", () -> cfg().sendStats, v -> cfg().sendStats = v,
+				"Helps make Lyricraft better: counts like which styles get used, songs with no lyrics found, and errors. "
+						+ "No name, no account, no IP kept, and never what you listen to otherwise. Sent about once an hour.");
 		y += 26;
 		onlineNumbersY = y;
 		y += 2 * 12 + 4;
 		info = "Works on any server, no server mod needed, with official and offline accounts. Your login never leaves the game: "
 				+ "official accounts are checked with the key Minecraft already uses to sign chat. "
-				+ "Only your song, artist, current line and Echoes are shared, only with players on your server, and only while you play.";
+				+ "Only your song, artist, current line and Echoes are shared, only with players on your server, and only while you play. "
+				+ "Anonymous stats are just counts (styles used, songs with no lyrics, errors), with no name or id.";
 		return y;
 	}
 

@@ -131,6 +131,7 @@ public final class CinematicShots {
 		if (pickShot == null) pickShot = fallback;
 		if (pickShot == null) return; // nowhere to put the camera: stay in your own view
 		boolean first = shot == null;
+		if (first) dev.lyricraft.online.Stats.count("shots");
 		shot = pickShot;
 		var mod = dev.lyricraft.LyricraftClient.get();
 		if (mod != null) dev.lyricraft.hud.Tips.cinematicShot(mc, mod.config, mod.menuKey());

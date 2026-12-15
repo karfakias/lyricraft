@@ -248,6 +248,7 @@ public final class OnlineClient {
 	}
 
 	private void failed() {
+		if (socket != null) Stats.count("error_online"); // a connection that was up dropped
 		socket = null;
 		echoes.clear();
 		if (status != Status.NOT_VERIFIED) status = Status.OFFLINE;

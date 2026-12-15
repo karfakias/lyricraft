@@ -83,6 +83,12 @@ public final class Config {
 	public boolean shareEchoes = true;
 	/** Show other players' Echoes panels where they placed them. */
 	public boolean showOthersEchoes = true;
+	/** Send anonymous usage stats (counts only, no name or id) to help improve the mod. */
+	public boolean sendStats = true;
+	/** The one-time chat line about the stats was shown. */
+	public boolean statsNoticeShown = false;
+	/** Day the last stats report with versions and mods went out (one a day). */
+	public String statsDay = "";
 	/** Edit style: popular songs hit harder and get their own particles. */
 	public boolean editEffects = true;
 	/** Edit style: zoom punches and camera shake on the hits. */

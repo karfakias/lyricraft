@@ -91,7 +91,8 @@ public final class LyricsFetcher {
 				result = lookup(track);
 			} catch (Exception e) {
 				LyricraftClient.LOG.warn("Lyricraft: lyrics lookup failed for '{}': {}", track.title(), e.toString());
-				return Lyrics.NOT_FOUND; // don't cache network errors, so we retry next time
+				dev.lyricraft.online.Stats.count("error_lyrics");
+				return Lyrics.FAILED; // don't cache network errors, so we retry next time
 			}
 			synchronized (cache) {
 				cache.put(key, result);

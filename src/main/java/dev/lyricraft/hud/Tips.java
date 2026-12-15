@@ -55,6 +55,7 @@ public final class Tips {
 				? "Pick Edit style in the menu" + (menuKey.isUnbound() ? "" : " (" + key(menuKey) + ")")
 				: "Press " + key(editKey) + ": film this chorus as an edit";
 		tippedSong = songKey;
+		dev.lyricraft.online.Stats.tipShown();
 		lastShown = now;
 		mc.gui.toastManager().addToast(new TipToast(mc, cfg, null, TutorialToast.Icons.MOUSE,
 				Component.literal("Edit moment!"), Component.literal(how)));

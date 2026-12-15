@@ -57,6 +57,8 @@ public final class Lyrics {
 	public enum Kind { SYNCED, PLAIN_ONLY, INSTRUMENTAL, NOT_FOUND }
 
 	public static final Lyrics NOT_FOUND = new Lyrics(Kind.NOT_FOUND, List.of());
+	/** The lookup itself failed (no internet, LRCLIB down): shows like "no lyrics", but isn't cached or counted as missing. */
+	public static final Lyrics FAILED = new Lyrics(Kind.NOT_FOUND, List.of());
 	public static final Lyrics INSTRUMENTAL = new Lyrics(Kind.INSTRUMENTAL, List.of());
 	public static final Lyrics PLAIN_ONLY = new Lyrics(Kind.PLAIN_ONLY, List.of());
 

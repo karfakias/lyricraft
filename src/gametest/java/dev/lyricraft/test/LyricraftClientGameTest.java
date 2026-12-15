@@ -20,6 +20,19 @@ import net.minecraft.client.Minecraft;
 public final class LyricraftClientGameTest implements FabricClientGameTest {
 
 	/** The real mouse buttons (since 26.x, left is 1 and right is 3). */
+	/** One total from the local service's stats page (today only). */
+	private static long statsTotal(String base, String name) {
+		try {
+			var res = java.net.http.HttpClient.newHttpClient().send(java.net.http.HttpRequest.newBuilder(
+					java.net.URI.create(base + "/stats?key=test-key&days=1&format=json")).build(),
+					java.net.http.HttpResponse.BodyHandlers.ofString());
+			var t = com.google.gson.JsonParser.parseString(res.body()).getAsJsonObject().getAsJsonObject("total");
+			return t.has(name) ? t.get(name).getAsLong() : 0;
+		} catch (Exception e) {
+			return -1;
+		}
+	}
+
 	private static final int LEFT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
 	private static final int RIGHT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
 
@@ -332,7 +345,48 @@ public final class LyricraftClientGameTest implements FabricClientGameTest {
 				clickWidget(ctx, "Online");
 				ctx.waitTicks(5);
 				ctx.takeScreenshot("lyricraft-12-online-tab");
+				// the stats switch is the last one, scroll down to it
+				int sh = ctx.computeOnClient(mc -> mc.getWindow().getGuiScaledHeight());
+				moveTo(ctx, ctx.computeOnClient(mc -> panelCenterX(mc)), sh / 2f);
+				ctx.getInput().scroll(-10);
+				ctx.waitTicks(3);
+				check(widgetCenter(ctx, "Send anonymous stats") != null, "the Online tab has the stats switch");
+				ctx.takeScreenshot("lyricraft-12a-online-tab-stats");
 				ctx.setScreen(() -> null);
+
+				// anonymous stats: the mod sends a report to the service, and the totals go up
+				ctx.runOnClient(mc -> {
+					dev.lyricraft.online.Stats.TESTING = false;
+					cfg.sendStats = true;
+					cfg.statsNoticeShown = false;
+					cfg.statsDay = "";
+				});
+				ctx.waitTicks(5);
+				check(ctx.computeOnClient(mc -> cfg.statsNoticeShown), "the one-time stats line shows in chat");
+				ctx.takeScreenshot("lyricraft-12b-stats-notice");
+				long before = statsTotal(local, "tip_pressed");
+				long installsBefore = statsTotal(local, "installs");
+				ctx.runOnClient(mc -> {
+					dev.lyricraft.online.Stats.tipShown();
+					dev.lyricraft.online.Stats.editKey(); // right after the tip: counts as the tip working
+					dev.lyricraft.online.Stats.noLyrics("Game Test Song", "Test Artist");
+					log("stats report: " + dev.lyricraft.online.Stats.peek());
+					dev.lyricraft.online.Stats.send(cfg, true);
+				});
+				check(statsTotal(local, "tip_pressed") == before + 1, "the report reached the service");
+				check(statsTotal(local, "installs") == installsBefore + 1, "the first report of the day counts the install");
+				check(!ctx.computeOnClient(mc -> dev.lyricraft.online.Stats.peek().get("counts").getAsJsonObject().has("tip_pressed")),
+						"sent counts are cleared");
+				ctx.runOnClient(mc -> {
+					cfg.sendStats = false;
+					dev.lyricraft.online.Stats.count("tip_pressed");
+					dev.lyricraft.online.Stats.send(cfg, true);
+				});
+				check(statsTotal(local, "tip_pressed") == before + 1, "nothing is sent with the switch off");
+				ctx.runOnClient(mc -> {
+					cfg.sendStats = true;
+					dev.lyricraft.online.Stats.TESTING = true;
+				});
 			} else {
 				log("no local online service on :8787: skipped the online checks");
 			}

@@ -56,6 +56,16 @@ You can change any of them in Options → Controls → Key Binds → Lyricraft.
 
 It never touches your Spotify account. It reads what's playing the same way your media keys do: through Windows' media controls (a small PowerShell script saved in `config/lyricraft/`, so you can read it), through the Spotify app on macOS, or through `playerctl` on Linux. The only thing sent out is the song's title, artist, album and length, to LRCLIB.
 
+## Anonymous stats
+
+To see what people actually use and what breaks, Lyricraft sends a small report about once an hour (and when you close the game). It has no name, no account, no install id, and the IP isn't kept. The server only keeps daily totals, for 120 days. What's in it:
+
+- counts: songs played, time in each style, how often the Edit tip shows and how often someone presses I after it, cinematic shots turned off or on, timing nudges, and errors (lyrics download, reading what's playing, online connection)
+- once a day: the Lyricraft and Minecraft version, Windows, Mac or Linux, and which of a few big mods you have (Sodium, Iris, minimaps...)
+- song names only for songs where no lyrics were found or you fixed the timing, so they can be added to LRCLIB. Never what you listen to otherwise
+
+You get a one-time line in chat about it. Turn it off with **Send anonymous stats** (or **Online features**) in the Online tab.
+
 ## FAQ
 
 **"No lyrics found"?** LRCLIB doesn't have every song yet, but you can add missing ones on their site.

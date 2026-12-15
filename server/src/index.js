@@ -1,4 +1,5 @@
 import { PLAYER_CERTIFICATE_KEYS } from "./mojang-keys.js";
+export { Stats } from "./stats.js";
 
 // Lyricraft online service
 //
@@ -41,6 +42,10 @@ export default {
 		if (url.pathname === "/ws") {
 			if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
 			return hub.fetch(request);
+		}
+		if (url.pathname === "/stats") {
+			// anonymous usage totals (see stats.js): reports come in by POST, the totals page needs the key
+			return env.STATS.get(env.STATS.idFromName("global")).fetch(request);
 		}
 		if (url.pathname === "/" || url.pathname === "/health") {
 			return hub.fetch(new Request(new URL("/health", request.url)));

@@ -11,7 +11,17 @@ It runs on Cloudflare Workers, which is free at this size.
 - They send the list of players they can see, and their own song and current line (if sharing is on).
 - The service forwards each player's updates to the players who can see them.
 
-Nothing is saved. The service only knows who is connected right now.
+Nothing about players is saved. The service only knows who is connected right now.
+
+It also takes the mod's anonymous stats reports (`POST /stats`, see `src/stats.js`). A report has no name, account or install id. The IP is only used in memory to stop flooding, and every report is added straight into daily totals, kept for 120 days. Only known counters and a short list of mod names are accepted.
+
+To read the totals, set a secret key once and open `/stats?key=...`:
+
+```bash
+npx wrangler secret put STATS_KEY
+```
+
+Add `&days=30` for a longer period, or `&format=json` for the raw numbers. Without the key, `/stats` is just "Not found".
 
 ## Security
 
@@ -20,7 +30,7 @@ Nothing is saved. The service only knows who is connected right now.
 - **No looking people up.** A player's badge, song and line only go to players who can see them *and* whom they can see (both in each other's tab list, so really on the same server). Asking about anyone else returns nothing, so nobody can check what a player is listening to, or whether they're online, from afar.
 - **Limits.** 8 connections per IP at once and 20 new ones per minute, one login attempt per connection, connections that don't log in within 15 s are dropped, messages over 8 KB are ignored, and at most 40 messages per 10 s per player.
 - **Clean text.** Minecraft colour codes (`§`), control characters and invisible direction-flipping characters are stripped from everything players send, and lengths are capped. The mod cleans it again when it arrives.
-- **No logs, no storage.** Logging is switched off in `wrangler.toml`, the code logs nothing, and nothing is written to storage. The `/health` page only says it's up, without player counts or ids.
+- **No logs, no player storage.** Logging is switched off in `wrangler.toml` and the code logs nothing. The only thing written to storage is the anonymous daily stats totals. The `/health` page only says it's up, without player counts or ids.
 - **Can't cost you money.** On Cloudflare's free plan, going over the limits makes requests fail for the rest of the day; there's no bill.
 - **Test mode is local only.** `npm run dev` accepts fake players and a stand-in "Mojang" key for testing (`DEV=1`). The deployed service never sets that, and refuses them.
 
