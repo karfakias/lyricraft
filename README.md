@@ -25,7 +25,7 @@ I went through a lot of the big lyric edits on TikTok and Reels, frame by frame,
 - About 470 popular edit songs get their own look and font. The list is in `src/main/resources/assets/lyricraft/edit_songs.txt` if you want to add one.
 - The shots are clean: no hotbar, hand, minimaps or boss bars in the way.
 
-Too much? **G** turns the cinematic shots off and on. When a song hits its chorus, a little tip pops up to remind you about Edit style, once per song.
+Too much? Turn the cinematic shots off in the menu (**N**), under the Style tab. When a song hits its chorus, a little tip pops up to remind you about Edit style, once per song.
 
 ## Other stuff
 
@@ -46,7 +46,6 @@ Lyricraft gets all the synced versions of a song from [LRCLIB](https://lrclib.ne
 | J | Lyrics on/off |
 | K | Next style |
 | I | Edit style on/off |
-| G | Cinematic shots on/off |
 | V | Vibe |
 | H | Overlay |
 | [ / ] | Lyrics earlier / later |
