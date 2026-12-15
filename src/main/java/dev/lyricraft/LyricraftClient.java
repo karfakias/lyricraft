@@ -45,13 +45,13 @@ public final class LyricraftClient implements ClientModInitializer {
 	private volatile String toast;
 	private volatile long toastUntilNanos;
 
-	private KeyMapping toggleKey, styleKey, vibeKey, overlayKey, menuKey, earlierKey, laterKey, moveKey, cinematicKey, editKey;
+	private KeyMapping toggleKey, styleKey, vibeKey, overlayKey, menuKey, earlierKey, laterKey, moveKey, editKey;
 	/** The style to go back to when the Edit key turns the Edit style off. */
 	private Config.Style beforeEdit = Config.Style.ECHOES;
 
-	/** The key that turns the Edit style's cinematic shots on and off. */
-	public KeyMapping cinematicKey() {
-		return cinematicKey;
+	/** The key that goes straight to the Edit style and back (the one the tip tells you to press). */
+	public KeyMapping editKey() {
+		return editKey;
 	}
 
 	/** The key that opens the settings (for tips that mention it). */
@@ -76,7 +76,6 @@ public final class LyricraftClient implements ClientModInitializer {
 		earlierKey = register("key.lyricraft.offset_down", InputConstants.KEY_LBRACKET, category);
 		laterKey = register("key.lyricraft.offset_up", InputConstants.KEY_RBRACKET, category);
 		moveKey = register("key.lyricraft.cycle_position", InputConstants.UNKNOWN.getValue(), category);
-		cinematicKey = register("key.lyricraft.cinematic", InputConstants.KEY_G, category);
 		// straight to the Edit style and back (I is free in vanilla and the big mods; K is Iris' shader toggle)
 		editKey = register("key.lyricraft.edit", InputConstants.KEY_I, category);
 
@@ -154,13 +153,6 @@ public final class LyricraftClient implements ClientModInitializer {
 		while (menuKey.consumeClick()) {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.gui.screen() == null) mc.gui.setScreen(new LyricraftScreen(this, null));
-		}
-		while (cinematicKey.consumeClick()) {
-			boolean on = config.cinematic() == Config.Cinematic.OFF;
-			config.editCinematic = on ? Config.Cinematic.FULL : Config.Cinematic.OFF;
-			config.editAngles = on;
-			config.save();
-			showToast("Cinematic shots: " + (on ? "on" : "off") + (config.style == Config.Style.EDIT ? "" : " (Edit style)"));
 		}
 		while (editKey.consumeClick()) {
 			if (config.style != Config.Style.EDIT) {

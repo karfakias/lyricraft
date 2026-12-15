@@ -159,37 +159,30 @@ public final class LyricraftClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("lyricraft-05-menu-after-drag");
 
-			// ---------------------------------------------------------- cinematic key: in the menu and in game
+			// ---------------------------------------------------------- the Edit key: in the menu and in game (no cinematic key)
 			{
-				var key = ctx.computeOnClient(mc -> LyricraftClient.get().cinematicKey());
-				check(ctx.computeOnClient(mc -> key.getDefaultKey().getName()).equals("key.keyboard.g"), "the cinematic key is G by default");
+				var key = ctx.computeOnClient(mc -> LyricraftClient.get().editKey());
+				check(ctx.computeOnClient(mc -> key.getDefaultKey().getName()).equals("key.keyboard.i"), "the Edit key is I by default");
+				check(ctx.computeOnClient(mc -> java.util.Arrays.stream(mc.options.keyMappings)
+						.noneMatch(k -> k.getName().equals("key.lyricraft.cinematic"))), "there's no cinematic key any more");
 				// rebind it from the Lyricraft menu (scroll down to it first if it's below the fold)
 				int gh = ctx.computeOnClient(mc -> mc.getWindow().getGuiScaledHeight());
 				float px = ctx.computeOnClient(mc -> panelCenterX(mc));
 				moveTo(ctx, px, gh / 2f);
 				ctx.getInput().scroll(-10);
 				ctx.waitTicks(3);
-				check(widgetCenter(ctx, "Cinematic key") != null, "the Style tab has the cinematic key");
-				clickWidget(ctx, "Cinematic key");
-				ctx.takeScreenshot("lyricraft-05b-cinematic-key-waiting");
+				check(widgetCenter(ctx, "Edit style key") != null, "the Style tab has the Edit key");
+				clickWidget(ctx, "Edit style key");
+				ctx.takeScreenshot("lyricraft-05b-edit-key-waiting");
 				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_B);
 				ctx.waitTicks(2);
-				check(ctx.computeOnClient(mc -> key.saveString()).equals("key.keyboard.b"), "the cinematic key can be changed in the menu");
+				check(ctx.computeOnClient(mc -> key.saveString()).equals("key.keyboard.b"), "the Edit key can be changed in the menu");
 				ctx.runOnClient(mc -> {
 					key.setKey(key.getDefaultKey());
 					net.minecraft.client.KeyMapping.resetMapping();
 				});
-				// pressing it in game turns the shots on and off
-				ctx.setScreen(() -> null);
-				ctx.runOnClient(mc -> cfg.editCinematic = Config.Cinematic.FULL);
-				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
-				ctx.waitTicks(3);
-				check(ctx.computeOnClient(mc -> cfg.cinematic()) == Config.Cinematic.OFF, "the cinematic key goes Full -> Off");
-				ctx.takeScreenshot("lyricraft-05c-cinematic-key-toast");
-				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
-				ctx.waitTicks(3);
-				check(ctx.computeOnClient(mc -> cfg.cinematic()) == Config.Cinematic.FULL, "then Off -> on");
 				// the Edit key goes straight to the Edit style and back to the style you had
+				ctx.setScreen(() -> null);
 				ctx.runOnClient(mc -> cfg.style = Config.Style.ECHOES);
 				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_I);
 				ctx.waitTicks(3);
@@ -197,14 +190,6 @@ public final class LyricraftClientGameTest implements FabricClientGameTest {
 				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_I);
 				ctx.waitTicks(3);
 				check(ctx.computeOnClient(mc -> cfg.style) == Config.Style.ECHOES, "and back to the style you had");
-				ctx.runOnClient(mc -> cfg.editCinematic = Config.Cinematic.FULL);
-				// how the tip looks (tips themselves stay off in tests)
-				ctx.runOnClient(mc -> mc.gui.toastManager().addToast(new net.minecraft.client.gui.components.toasts.TutorialToast(mc.font,
-						net.minecraft.client.gui.components.toasts.TutorialToast.Icons.MOVEMENT_KEYS,
-						net.minecraft.network.chat.Component.literal("Cinematic shot"),
-						net.minecraft.network.chat.Component.literal("Press G to turn the shots off"), false, 9000)));
-				ctx.waitTicks(30);
-				ctx.takeScreenshot("lyricraft-05d-cinematic-tip");
 				ctx.setScreen(() -> new LyricraftScreen(LyricraftClient.get(), null));
 				ctx.waitTicks(10);
 			}

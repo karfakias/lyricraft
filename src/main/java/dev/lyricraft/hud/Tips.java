@@ -61,17 +61,17 @@ public final class Tips {
 	}
 
 	/** The first time the camera cuts to a cinematic shot: what it is and how to control it. */
-	public static void cinematicShot(Minecraft mc, Config cfg, KeyMapping cinematicKey) {
+	public static void cinematicShot(Minecraft mc, Config cfg, KeyMapping menuKey) {
 		if (TESTING) return;
 		show(mc, cfg, "edit_cinematic_3", TutorialToast.Icons.MOVEMENT_KEYS, "Cinematic shot",
-				"Press " + key(cinematicKey) + " to turn the shots off");
+				"Too much? Turn them off in the menu" + menu(menuKey));
 	}
 
 	/** The first time the camera films you on the move. */
-	public static void movingShot(Minecraft mc, Config cfg, KeyMapping cinematicKey) {
+	public static void movingShot(Minecraft mc, Config cfg, KeyMapping menuKey) {
 		if (TESTING) return;
 		show(mc, cfg, "edit_moving_3", TutorialToast.Icons.MOVEMENT_KEYS, "Filming you on the move",
-				"Too much? " + key(cinematicKey) + " turns the shots off");
+				"Too much? Turn it off in the menu" + menu(menuKey));
 	}
 
 	private static void show(Minecraft mc, Config cfg, String id, TutorialToast.Icons icon, String title, String text) {
@@ -105,6 +105,10 @@ public final class Tips {
 				cfg.save();
 			}
 		}
+	}
+
+	private static String menu(KeyMapping menuKey) {
+		return menuKey.isUnbound() ? "" : " (" + key(menuKey) + ")";
 	}
 
 	private static String key(KeyMapping k) {

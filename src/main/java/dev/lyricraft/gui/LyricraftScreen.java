@@ -172,8 +172,8 @@ public final class LyricraftScreen extends Screen implements LyricraftUi {
 		}, "In the Edit style, the camera films you: black bars, the words on screen, new angles on every line and "
 				+ "chorus word, and while you run, ride, fly or glide. Attacking, using something or opening a menu always puts you back.");
 		y += 22;
-		add(new Widgets.KeyBind(cx0, y, cw, "Cinematic key", mod.cinematicKey(),
-				"Turns the cinematic shots on and off while you play. Click, then press a key (Escape: no key). "
+		add(new Widgets.KeyBind(cx0, y, cw, "Edit style key", mod.editKey(),
+				"Jumps straight to the Edit style and back to the style you had. Click, then press a key (Escape: no key). "
 						+ "It's also in Options > Controls > Key Binds > Lyricraft."));
 		y += 22;
 		toggle(cx0, y, cw, "Edit: sky follows the words", () -> cfg().editScenes, v -> cfg().editScenes = v,

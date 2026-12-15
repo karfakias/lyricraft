@@ -85,8 +85,8 @@ public final class MovingShots {
 			cut(false);
 			// shown once each (they wait if another tip just showed)
 			var mod = dev.lyricraft.LyricraftClient.get();
-			dev.lyricraft.hud.Tips.cinematicShot(mc, mod.config, mod.cinematicKey());
-			dev.lyricraft.hud.Tips.movingShot(mc, mod.config, mod.cinematicKey());
+			dev.lyricraft.hud.Tips.cinematicShot(mc, mod.config, mod.menuKey());
+			dev.lyricraft.hud.Tips.movingShot(mc, mod.config, mod.menuKey());
 		}
 		if (moving && slowFor > 0.8f) stop();
 		if (moving && kind == Kind.ORBIT) orbitAngle += dt * 9f;
