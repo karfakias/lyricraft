@@ -41,3 +41,6 @@ replay_*.log
 
 # your own Modrinth token, never upload it
 modrinth-token.txt
+
+# key for the stats page (/stats?key=...), never upload it
+stats-key.txt
